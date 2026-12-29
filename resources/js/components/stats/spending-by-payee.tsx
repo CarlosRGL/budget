@@ -1,4 +1,6 @@
+import { ChartColumn } from 'lucide-react';
 import { useState } from 'react';
+import { EmptyState } from '@/components/empty-state';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { t, tc } from '@/lib/i18n';
@@ -51,9 +53,13 @@ export function SpendingByPayee(props: StatsProps) {
 
     if (rows.length === 0) {
         return (
-            <p className="rounded-xl border py-16 text-center text-sm text-muted-foreground">
-                {t('No spending over the period.')}
-            </p>
+            <EmptyState
+                icon={ChartColumn}
+                title={t('No spending over the period.')}
+                description={t(
+                    'Choose a longer period, or other accounts, above.',
+                )}
+            />
         );
     }
 

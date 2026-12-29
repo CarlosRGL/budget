@@ -92,8 +92,9 @@ export function Stepper({
                                     )}
                                 </span>
                                 <span
+                                    data-text={stepLabel(step)}
                                     className={cn(
-                                        'text-sm whitespace-nowrap max-sm:sr-only',
+                                        'bold-reserve text-sm whitespace-nowrap max-sm:sr-only',
                                         active
                                             ? 'font-medium text-foreground'
                                             : 'text-muted-foreground',

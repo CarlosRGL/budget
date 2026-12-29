@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Budget;
 
 use App\Budget\BudgetCalculator;
 use App\Budget\MonthBudget;
+use App\Budget\MonthSpending;
 use App\Budget\TargetCalculator;
 use App\Budget\TargetProgress;
 use App\Http\Controllers\Controller;
@@ -32,6 +33,7 @@ class BudgetController extends Controller
         Team $current_team,
         BudgetCalculator $calculator,
         TargetCalculator $targetCalculator,
+        MonthSpending $spending,
         ?string $month = null,
     ): Response {
         $month = $month === null ? CarbonImmutable::now()->startOfMonth() : BudgetMonth::fromUrl($month);
@@ -59,6 +61,7 @@ class BudgetController extends Controller
             'note' => fn () => MonthNote::where('month', $month->toDateString())->value('note'),
             'groups' => fn () => $this->groups($monthBudget(), $targetProgress()),
             'moves' => fn () => $this->moves($month),
+            'spentPerDay' => fn () => $spending->perDay($month),
             'detail' => Inertia::optional(fn () => $this->detail($request, $calculator, $current_team, $month)),
             'pendingInvitations' => fn () => $this->pendingInvitations($request->user()),
         ]);

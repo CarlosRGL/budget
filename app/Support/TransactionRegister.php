@@ -21,32 +21,84 @@ use Illuminate\Database\Eloquent\Builder;
 class TransactionRegister
 {
     /**
-     * How many transactions a page shows at most, newest first.
+     * How many transactions a page shows, newest first.
      */
-    public const LIMIT = 500;
+    public const int PER_PAGE = 100;
 
     public function __construct(private BudgetCalculator $calculator) {}
 
     /**
-     * @return array{filter: string|null, balances: array{cleared: int, uncleared: int, working: int}|null, transactions: array<int, array<string, mixed>>, truncated: bool}
+     * One page of the register, narrowed by the inbox filter and the search.
+     *
+     * @return array{filter: string|null, search: string, balances: array{cleared: int, uncleared: int, working: int}|null, transactions: array<int, array<string, mixed>>, page: array{current: int, last: int, from: int, to: int, total: int}}
      */
-    public function forAccount(?Account $account, ?string $filter): array
+    public function forAccount(?Account $account, ?string $filter, ?string $search = null): array
     {
+        $search = trim((string) $search);
+
         $query = Transaction::query()
             ->with(['account', 'payee', 'category', 'splits.category', 'transferPair.account', 'approver'])
             ->when($account, fn (Builder $query) => $query->whereBelongsTo($account))
             ->when($filter === 'inbox', fn (Builder $query) => $query->inInbox())
+            ->when($search !== '', fn (Builder $query) => $this->search($query, $search))
             ->orderByDesc('date')
             ->orderByDesc('id');
 
-        $transactions = $query->limit(self::LIMIT + 1)->get();
+        $page = $query->paginate(self::PER_PAGE);
+
+        // Approving or deleting the last lines of the last page must not leave an empty one.
+        if ($page->isEmpty() && $page->currentPage() > 1) {
+            $page = $query->paginate(self::PER_PAGE, page: $page->lastPage());
+        }
 
         return [
             'filter' => $filter === 'inbox' ? 'inbox' : null,
+            'search' => $search,
             'balances' => $account ? $this->balances($account) : null,
-            'transactions' => $transactions->take(self::LIMIT)->map($this->present(...))->values()->all(),
-            'truncated' => $transactions->count() > self::LIMIT,
+            'transactions' => array_map($this->present(...), $page->items()),
+            'page' => [
+                'current' => $page->currentPage(),
+                'last' => $page->lastPage(),
+                'from' => $page->firstItem() ?? 0,
+                'to' => $page->lastItem() ?? 0,
+                'total' => $page->total(),
+            ],
         ];
+    }
+
+    /**
+     * Transactions whose payee, category, memo or bank label holds the text, or
+     * whose amount it is, whatever its sign ("18,09" finds -18.09 and 18.09).
+     *
+     * @param  Builder<Transaction>  $query
+     */
+    private function search(Builder $query, string $search): void
+    {
+        // MariaDB reads % and _ as wildcards unless escaped.
+        $like = '%'.addcslashes($search, '%_\\').'%';
+        $cents = $this->cents($search);
+
+        $query->where(fn (Builder $query) => $query
+            ->whereLike('memo', $like)
+            ->orWhereLike('raw_label', $like)
+            ->orWhereHas('payee', fn (Builder $payee) => $payee->whereLike('name', $like))
+            ->orWhereHas('category', fn (Builder $category) => $category->whereLike('name', $like))
+            ->orWhereHas('splits', fn (Builder $split) => $split
+                ->whereLike('memo', $like)
+                ->orWhereHas('category', fn (Builder $category) => $category->whereLike('name', $like)))
+            ->when($cents !== null, fn (Builder $query) => $query->orWhereIn('amount', [$cents, -$cents])));
+    }
+
+    /**
+     * The amount typed in the search, in cents without its sign; null when it is not one.
+     */
+    private function cents(string $search): ?int
+    {
+        $plain = preg_replace('/[\s\x{00A0}\x{202F}€]/u', '', $search);
+
+        return preg_match('/^[-+]?(\d{1,9})(?:[.,](\d{1,2}))?$/', (string) $plain, $parts) === 1
+            ? (int) $parts[1] * 100 + (int) str_pad($parts[2] ?? '', 2, '0')
+            : null;
     }
 
     /**

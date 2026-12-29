@@ -1,6 +1,7 @@
 import { Head, usePage } from '@inertiajs/react';
-import { Plus } from 'lucide-react';
+import { CreditCard, Plus } from 'lucide-react';
 import CreateAccountDialog from '@/components/create-account-dialog';
+import { EmptyState } from '@/components/empty-state';
 import Heading from '@/components/heading';
 import { Money } from '@/components/money';
 import { sectionTitles } from '@/components/nav-accounts';
@@ -34,7 +35,9 @@ function StatCard({
                 cents={cents}
                 className="block text-lg font-semibold sm:text-xl"
             />
-            <p className="truncate text-xs text-muted-foreground">{hint}</p>
+            <p className="truncate text-xs text-muted-foreground" title={hint}>
+                {hint}
+            </p>
         </div>
     );
 }
@@ -64,20 +67,32 @@ export default function AccountsIndex({ register, pickers }: Props) {
                             'The transactions of all your accounts.',
                         )}
                     />
-                    <CreateAccountDialog>
-                        <Button variant="outline" size="sm">
-                            <Plus />
-                            {t('Add account')}
-                        </Button>
-                    </CreateAccountDialog>
+                    {sections.length > 0 && (
+                        <CreateAccountDialog>
+                            <Button variant="outline" size="sm">
+                                <Plus />
+                                {t('Add account')}
+                            </Button>
+                        </CreateAccountDialog>
+                    )}
                 </div>
 
                 {sections.length === 0 && (
-                    <p className="text-muted-foreground">
-                        {t(
-                            'No accounts yet: start by adding your checking account.',
+                    <EmptyState
+                        icon={CreditCard}
+                        title={t('No accounts yet.')}
+                        description={t(
+                            'Start with your checking account: its transactions fill the budget.',
                         )}
-                    </p>
+                        action={
+                            <CreateAccountDialog>
+                                <Button>
+                                    <Plus />
+                                    {t('Add account')}
+                                </Button>
+                            </CreateAccountDialog>
+                        }
+                    />
                 )}
 
                 {sections.length > 0 && (

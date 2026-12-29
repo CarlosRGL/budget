@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Transactions;
 
 use App\Enums\PayeeCategoryMode;
+use App\Rules\PlausibleDate;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -18,7 +19,7 @@ class SaveTransactionRequest extends FormRequest
     {
         return [
             'account_id' => ['required', 'integer', $this->inHousehold('accounts')],
-            'date' => ['required', 'date'],
+            'date' => ['required', 'date', new PlausibleDate(yearsAhead: 2)],
             'payee_id' => ['nullable', 'integer', $this->inHousehold('payees')],
             'payee_name' => ['nullable', 'string', 'max:255'],
             'transfer_account_id' => ['nullable', 'integer', 'different:account_id', $this->inHousehold('accounts')],

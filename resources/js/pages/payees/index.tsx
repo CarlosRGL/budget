@@ -1,7 +1,8 @@
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
-import { Combine, Pencil, Search, Trash2, Wand2 } from 'lucide-react';
+import { Combine, Pencil, Search, Store, Trash2, Wand2 } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { useState } from 'react';
+import { EmptyState } from '@/components/empty-state';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import { categoryLabel } from '@/components/transactions/category-picker';
@@ -20,6 +21,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
+import { index as accountsIndex } from '@/routes/accounts';
 import { destroy, index, merge, update } from '@/routes/payees';
 import { index as renameRules } from '@/routes/rename-rules';
 import type { CategoryMode, TransactionPickers } from '@/types';
@@ -101,7 +103,7 @@ function EditPayeeDialog({
 
     return (
         <Dialog open onOpenChange={(open) => !open && onClose()}>
-            <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
+            <DialogContent className="max-h-[90dvh] overflow-y-auto overscroll-contain sm:max-w-lg">
                 <form onSubmit={submit} className="space-y-5">
                     <DialogHeader>
                         <DialogTitle>{t('Edit payee')}</DialogTitle>
@@ -218,10 +220,13 @@ function MergeDialog({
                                 onChange={() => setInto(payee.id)}
                                 className="accent-foreground"
                             />
-                            <span className="flex-1 truncate">
+                            <span
+                                className="flex-1 truncate"
+                                title={payee.name}
+                            >
                                 {payee.name}
                             </span>
-                            <span className="text-xs text-muted-foreground tabular-nums">
+                            <span className="shrink-0 text-xs whitespace-nowrap text-muted-foreground tabular-nums">
                                 {t(':count txn.', {
                                     count: payee.transactions,
                                 })}
@@ -305,14 +310,14 @@ export default function PayeesIndex({ payees, pickers }: Props) {
         <>
             <Head title={t('Payees')} />
             <div className="flex flex-1 flex-col gap-4 p-4 md:p-6">
-                <div className="flex flex-wrap items-end justify-between gap-3">
+                <div className="flex flex-wrap items-start justify-between gap-3">
                     <Heading
                         title={t('Payees')}
                         description={t(
                             'Rename them, give them a default category, merge duplicates.',
                         )}
                     />
-                    <Button variant="ghost" size="sm" asChild>
+                    <Button variant="outline" size="sm" asChild>
                         <Link href={renameRules(currentTeam.slug)}>
                             <Wand2 />
                             {t('Rename rules')}
@@ -400,7 +405,7 @@ export default function PayeesIndex({ payees, pickers }: Props) {
                                         })}`}
                                 </span>
                             </button>
-                            <div className="hidden text-right text-xs text-muted-foreground tabular-nums sm:block">
+                            <div className="hidden shrink-0 text-right text-xs whitespace-nowrap text-muted-foreground tabular-nums sm:block">
                                 <div>
                                     {tc(
                                         ':count transaction|:count transactions',
@@ -443,15 +448,34 @@ export default function PayeesIndex({ payees, pickers }: Props) {
                             </div>
                         </li>
                     ))}
-                    {visible.length === 0 && (
-                        <li className="px-4 py-10 text-center text-sm text-muted-foreground">
-                            {payees.length === 0
-                                ? t(
-                                      'No payees yet: they are created when you type a transaction.',
-                                  )
-                                : t('No payees match.')}
-                        </li>
-                    )}
+                    {visible.length === 0 &&
+                        (payees.length === 0 ? (
+                            <li>
+                                <EmptyState
+                                    bare
+                                    icon={Store}
+                                    title={t('No payees yet.')}
+                                    description={t(
+                                        'They are created when you type or import a transaction.',
+                                    )}
+                                    action={
+                                        <Button variant="outline" asChild>
+                                            <Link
+                                                href={accountsIndex(
+                                                    currentTeam.slug,
+                                                )}
+                                            >
+                                                {t('See the transactions')}
+                                            </Link>
+                                        </Button>
+                                    }
+                                />
+                            </li>
+                        ) : (
+                            <li className="px-4 py-10 text-center text-sm text-muted-foreground">
+                                {t('No payees match.')}
+                            </li>
+                        ))}
                 </ul>
             </div>
 

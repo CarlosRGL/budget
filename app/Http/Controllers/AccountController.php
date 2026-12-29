@@ -31,7 +31,7 @@ class AccountController extends Controller
     public function index(Request $request, Team $current_team, TransactionRegister $register): Response
     {
         return Inertia::render('accounts/index', [
-            'register' => $register->forAccount(null, $request->query('filter')),
+            'register' => $register->forAccount(null, $request->query('filter'), $request->query('q')),
             'pickers' => fn () => $register->pickers($current_team),
         ]);
     }
@@ -55,7 +55,7 @@ class AccountController extends Controller
                 'canChangeBudgetStatus' => $updateAccount->canChangeBudgetStatus($account),
                 'bankBalance' => BankAccount::query()->whereBelongsTo($account)->whereNotNull('last_balance')->value('last_balance'),
             ],
-            'register' => $register->forAccount($account, $request->query('filter')),
+            'register' => $register->forAccount($account, $request->query('filter'), $request->query('q')),
             'pickers' => fn () => $register->pickers($current_team),
         ]);
     }

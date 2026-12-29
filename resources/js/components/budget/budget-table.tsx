@@ -64,12 +64,17 @@ type Dialog =
 const columns =
     'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 sm:grid-cols-[1.75rem_minmax(0,1fr)_8.5rem_8.5rem_8.5rem] sm:gap-x-2';
 
-/** Group rows keep their fold button on a phone, in place of the checkbox. */
-const groupColumns =
-    'grid grid-cols-[1.5rem_minmax(0,1fr)_auto] items-center gap-x-2 sm:grid-cols-[1.75rem_minmax(0,1fr)_8.5rem_8.5rem_8.5rem]';
-
 /** Bulk selection is a desktop tool: on a phone, a tap opens the category. */
 const selectCell = 'hidden justify-center sm:flex';
+
+/** Same inset as the figures in the "Assigned" fields and the "Available" pills,
+    so each column of amounts lines up on the right, headers and totals included. */
+const assignedInset = 'pr-[9px]';
+const availableInset = 'pr-2.5';
+
+/** The drag handle shows in the left margin of the row: names keep their place. */
+const gripClass =
+    'absolute top-1/2 left-0.5 hidden size-3.5 -translate-y-1/2 cursor-grab text-muted-foreground opacity-0 group-hover/row:opacity-100 sm:block';
 
 /** Assigned and activity stay on wider screens: on a phone, the detail panel has them. */
 const wide = 'hidden sm:block';
@@ -244,7 +249,7 @@ export function BudgetTable({
             <div
                 className={cn(
                     columns,
-                    'border-b bg-muted/50 px-3 py-2 text-xs font-medium text-muted-foreground uppercase',
+                    'border-b bg-muted/50 px-3 py-2 text-xs font-medium text-muted-foreground',
                 )}
             >
                 <span className={selectCell}>
@@ -259,11 +264,13 @@ export function BudgetTable({
                     )}
                 </span>
                 <span>{t('Category')}</span>
-                <span className={cn(wide, 'pr-2 text-right')}>
+                <span className={cn(wide, assignedInset, 'text-right')}>
                     {t('Assigned')}
                 </span>
                 <span className={cn(wide, 'text-right')}>{t('Activity')}</span>
-                <span className="text-right">{t('Available')}</span>
+                <span className={cn(availableInset, 'text-right')}>
+                    {t('Available')}
+                </span>
             </div>
 
             {uncategorizedActivity !== 0 && (
@@ -275,7 +282,7 @@ export function BudgetTable({
                     )}
                 >
                     <span className="hidden sm:block" />
-                    <span className="font-medium text-amber-600 dark:text-amber-300">
+                    <span className="font-medium text-amber-700 dark:text-amber-300">
                         {t('Uncategorized transactions')}
                     </span>
                     <span className={wide} />
@@ -284,7 +291,12 @@ export function BudgetTable({
                         plain
                         className={cn(wide, 'text-right')}
                     />
-                    <span className="text-right text-xs text-amber-600 underline-offset-2 hover:underline dark:text-amber-300">
+                    <span
+                        className={cn(
+                            availableInset,
+                            'text-right text-xs text-amber-700 underline-offset-2 hover:underline dark:text-amber-300',
+                        )}
+                    >
                         {t('To categorize')}
                     </span>
                 </Link>
@@ -315,38 +327,18 @@ export function BudgetTable({
                                     : dropCategory(group.id, null),
                             )}
                             className={cn(
-                                groupColumns,
-                                'group/row bg-muted/30 px-3 py-1.5 font-medium',
+                                columns,
+                                'group/row relative bg-muted/30 px-3 py-1.5 font-medium',
                                 dropTarget === `group-${group.id}` &&
                                     'shadow-[inset_0_2px_0_var(--color-primary)]',
                             )}
                         >
-                            <button
-                                type="button"
-                                onClick={() => toggle(group.id)}
-                                aria-label={
-                                    isCollapsed
-                                        ? t('Expand :group', {
-                                              group: group.name,
-                                          })
-                                        : t('Collapse :group', {
-                                              group: group.name,
-                                          })
-                                }
-                                aria-expanded={!isCollapsed}
-                                className="flex size-6 items-center justify-center rounded text-muted-foreground hover:bg-muted"
-                            >
-                                <ChevronRight
-                                    className={cn(
-                                        'size-4 transition-transform',
-                                        !isCollapsed && 'rotate-90',
-                                    )}
-                                />
-                            </button>
-                            <div className="flex min-w-0 items-center gap-1.5">
+                            {canReorder && (
+                                <GripVertical className={gripClass} />
+                            )}
+                            <span className={selectCell}>
                                 {group.categories.length > 0 && (
                                     <Checkbox
-                                        className="hidden sm:flex"
                                         aria-label={t('Select :name', {
                                             name: group.name,
                                         })}
@@ -365,10 +357,37 @@ export function BudgetTable({
                                         }
                                     />
                                 )}
-                                {canReorder && (
-                                    <GripVertical className="hidden size-3.5 shrink-0 cursor-grab text-muted-foreground opacity-0 group-hover/row:opacity-100 sm:block" />
-                                )}
-                                <span className="truncate">{group.name}</span>
+                            </span>
+                            <div className="flex min-w-0 items-center gap-1.5">
+                                <button
+                                    type="button"
+                                    onClick={() => toggle(group.id)}
+                                    aria-label={
+                                        isCollapsed
+                                            ? t('Expand :group', {
+                                                  group: group.name,
+                                              })
+                                            : t('Collapse :group', {
+                                                  group: group.name,
+                                              })
+                                    }
+                                    aria-expanded={!isCollapsed}
+                                    // A 44px touch target on a phone, without a taller row.
+                                    className="relative flex min-w-0 items-center gap-1 rounded-sm py-0.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring max-sm:after:absolute max-sm:after:-inset-2.5"
+                                >
+                                    <span
+                                        className="truncate"
+                                        title={group.name}
+                                    >
+                                        {group.name}
+                                    </span>
+                                    <ChevronRight
+                                        className={cn(
+                                            'size-4 shrink-0 text-muted-foreground transition-transform',
+                                            !isCollapsed && 'rotate-90',
+                                        )}
+                                    />
+                                </button>
                                 {group.hidden && (
                                     <Badge variant="outline">
                                         {t('Hidden group')}
@@ -379,7 +398,8 @@ export function BudgetTable({
                                         <Button
                                             variant="ghost"
                                             size="icon"
-                                            className="size-6 opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100"
+                                            // Hidden until hover only where hovering exists: on a phone it stays visible.
+                                            className="size-6 shrink-0 group-hover/row:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 [@media(hover:hover)]:opacity-0"
                                             aria-label={t(
                                                 'Actions for group :group',
                                                 {
@@ -451,7 +471,8 @@ export function BudgetTable({
                                 cents={group.assigned}
                                 className={cn(
                                     wide,
-                                    'pr-2 text-right text-muted-foreground',
+                                    assignedInset,
+                                    'text-right text-muted-foreground',
                                 )}
                             />
                             <Money
@@ -464,7 +485,10 @@ export function BudgetTable({
                             />
                             <Money
                                 cents={group.available}
-                                className="text-right text-muted-foreground"
+                                className={cn(
+                                    availableInset,
+                                    'text-right text-muted-foreground',
+                                )}
                             />
                         </div>
 
@@ -481,7 +505,7 @@ export function BudgetTable({
                                     onClick={() => onSelect(category.id)}
                                     className={cn(
                                         columns,
-                                        'group/row cursor-pointer border-t border-sidebar-border/40 px-3 py-2.5 hover:bg-muted/40 sm:py-1',
+                                        'group/row relative cursor-pointer border-t border-sidebar-border/40 px-3 py-2.5 hover:bg-muted/40 active:bg-muted/50 sm:py-1',
                                         selectedId === category.id &&
                                             'bg-primary/10 hover:bg-primary/10',
                                         checked.includes(category.id) &&
@@ -493,6 +517,9 @@ export function BudgetTable({
                                             'shadow-[inset_0_2px_0_var(--color-primary)]',
                                     )}
                                 >
+                                    {canReorder && (
+                                        <GripVertical className={gripClass} />
+                                    )}
                                     <span
                                         className={selectCell}
                                         onClick={(event) =>
@@ -515,12 +542,12 @@ export function BudgetTable({
                                         />
                                     </span>
                                     <div className="flex min-w-0 items-center gap-1.5">
-                                        {canReorder && (
-                                            <GripVertical className="-ml-1 hidden size-3.5 shrink-0 cursor-grab text-muted-foreground opacity-0 group-hover/row:opacity-100 sm:block" />
-                                        )}
                                         <div className="flex min-w-0 flex-col sm:flex-row sm:items-center sm:gap-1.5">
                                             <span className="flex min-w-0 items-center gap-1.5 sm:contents">
-                                                <span className="truncate">
+                                                <span
+                                                    className="truncate"
+                                                    title={category.name}
+                                                >
                                                     {category.name}
                                                 </span>
                                                 {category.hidden && (
@@ -543,7 +570,7 @@ export function BudgetTable({
                                                 </Badge>
                                             )}
                                             {category.target?.underfunded && (
-                                                <span className="truncate text-xs text-amber-600 tabular-nums sm:shrink-0 dark:text-amber-300">
+                                                <span className="truncate text-xs text-amber-700 tabular-nums sm:shrink-0 dark:text-amber-300">
                                                     {t(':amount to go', {
                                                         amount: formatMoney(
                                                             category.target

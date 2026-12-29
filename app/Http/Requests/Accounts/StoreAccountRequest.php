@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Accounts;
 
 use App\Enums\AccountType;
+use App\Rules\PlausibleDate;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -21,7 +22,7 @@ class StoreAccountRequest extends FormRequest
             'type' => ['required', Rule::enum(AccountType::class)],
             'on_budget' => ['required', 'boolean'],
             'balance' => ['required', 'integer', 'between:-100000000000,100000000000'],
-            'starting_date' => ['required', 'date'],
+            'starting_date' => ['required', 'date', new PlausibleDate(yearsAhead: 2)],
         ];
     }
 

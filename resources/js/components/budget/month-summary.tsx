@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Money } from '@/components/money';
+import { SpendingDots } from '@/components/spending-dots';
 import { Button } from '@/components/ui/button';
 import { formatMonth } from '@/lib/dates';
 import { intlLocale, t, tc } from '@/lib/i18n';
@@ -26,6 +27,8 @@ const percent = new Intl.NumberFormat(intlLocale(), {
 type Props = {
     month: string;
     groups: BudgetGroup[];
+    /** Cents spent each day of the month, the 1st first. */
+    spentPerDay: number[];
     readyToAssign: number;
     uncategorizedActivity: number;
     actions: BudgetActions;
@@ -44,18 +47,17 @@ function Task({
     children?: ReactNode;
 }) {
     return (
-        <li className="flex gap-3 py-3">
+        <li className="flex gap-3 py-3 first:pt-2 last:pb-0">
             <span
                 className={cn(
-                    'mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-md ring-1 ring-inset [&_svg]:size-3.5',
+                    'mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-md [&_svg]:size-3.5',
                     tone === 'red' &&
-                        'bg-red-500/10 text-red-600 ring-red-500/30 dark:text-red-400',
+                        'bg-red-500/15 text-red-600 dark:text-red-400',
                     tone === 'amber' &&
-                        'bg-amber-500/10 text-amber-700 ring-amber-500/30 dark:text-amber-400',
+                        'bg-amber-500/15 text-amber-700 dark:text-amber-400',
                     tone === 'emerald' &&
-                        'bg-emerald-500/10 text-emerald-700 ring-emerald-500/30 dark:text-emerald-400',
-                    tone === 'muted' &&
-                        'bg-muted text-muted-foreground ring-border',
+                        'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400',
+                    tone === 'muted' && 'bg-muted text-muted-foreground',
                 )}
             >
                 {icon}
@@ -76,6 +78,7 @@ function Task({
 export function MonthSummary({
     month,
     groups,
+    spentPerDay,
     readyToAssign,
     uncategorizedActivity,
     actions,
@@ -125,20 +128,18 @@ export function MonthSummary({
         uncategorizedActivity === 0;
 
     return (
-        <aside className="space-y-5 rounded-xl border border-sidebar-border/70 p-4 text-sm dark:border-sidebar-border">
-            <div>
-                <p className="text-xs text-muted-foreground">
+        <aside className="space-y-6 rounded-xl border border-sidebar-border/70 p-4 text-sm dark:border-sidebar-border">
+            <div className="flex items-baseline justify-between gap-3">
+                <h2 className="text-base font-semibold">
                     {t('Month summary')}
-                </p>
-                <h2 className="text-lg font-semibold first-letter:uppercase">
-                    {formatMonth(month)}
                 </h2>
+                <p className="shrink-0 text-muted-foreground first-letter:uppercase">
+                    {formatMonth(month)}
+                </p>
             </div>
 
             <section>
-                <h3 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                    {t('To do')}
-                </h3>
+                <h3 className="font-medium">{t('To do')}</h3>
                 <ul className="divide-y divide-sidebar-border/70 dark:divide-sidebar-border">
                     {readyToAssign < 0 && (
                         <Task
@@ -283,9 +284,7 @@ export function MonthSummary({
             {needed > 0 && (
                 <section className="space-y-2">
                     <div className="flex items-baseline justify-between">
-                        <h3 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                            {t('Targets')}
-                        </h3>
+                        <h3 className="font-medium">{t('Targets')}</h3>
                         <span className="text-xs text-muted-foreground tabular-nums">
                             {percent.format(funded / needed)}
                         </span>
@@ -298,7 +297,7 @@ export function MonthSummary({
                             }}
                         />
                     </div>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-xs text-pretty text-muted-foreground">
                         {t(':funded funded of :needed needed this month', {
                             funded: formatMoney(funded),
                             needed: formatMoney(needed),
@@ -307,10 +306,15 @@ export function MonthSummary({
                 </section>
             )}
 
-            <section className="space-y-1.5">
-                <h3 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                    {t('This month')}
-                </h3>
+            {spentPerDay.some((cents) => cents > 0) && (
+                <section className="space-y-3">
+                    <h3 className="font-medium">{t('Spending per day')}</h3>
+                    <SpendingDots month={month} days={spentPerDay} />
+                </section>
+            )}
+
+            <section className="space-y-2">
+                <h3 className="font-medium">{t('This month')}</h3>
                 <dl className="space-y-1.5">
                     {(
                         [

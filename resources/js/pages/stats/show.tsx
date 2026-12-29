@@ -1,6 +1,7 @@
 import { Head, router, usePage } from '@inertiajs/react';
 import { ChevronDown, ChevronLeft, ChevronRight, Wallet } from 'lucide-react';
 import { useState } from 'react';
+import { MonthLabel } from '@/components/month-label';
 import { IncomeExpense } from '@/components/stats/income-expense';
 import { SpendingBreakdown } from '@/components/stats/spending-breakdown';
 import { SpendingByPayee } from '@/components/stats/spending-by-payee';
@@ -15,7 +16,7 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { currentMonth, formatMonth } from '@/lib/dates';
+import { currentMonth, formatShortMonth } from '@/lib/dates';
 import { t, tc } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { show } from '@/routes/stats';
@@ -150,7 +151,7 @@ export default function StatsShow(props: StatsProps) {
                 <h1 className="text-2xl font-semibold">{t('Statistics')}</h1>
 
                 <div className="flex flex-wrap items-center gap-2">
-                    <div className="flex items-center rounded-md border">
+                    <div className="flex w-full items-center rounded-md border sm:w-auto">
                         <Button
                             variant="ghost"
                             size="icon"
@@ -166,10 +167,27 @@ export default function StatsShow(props: StatsProps) {
                         </Button>
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                                <Button variant="ghost">
-                                    {props.from === props.to
-                                        ? formatMonth(props.from)
-                                        : `${formatMonth(props.from)} – ${formatMonth(props.to)}`}
+                                <Button
+                                    variant="ghost"
+                                    className="flex-1 sm:flex-none"
+                                >
+                                    {props.from === props.to ? (
+                                        <MonthLabel month={props.from} />
+                                    ) : (
+                                        <>
+                                            <span className="sm:hidden">
+                                                {formatShortMonth(props.from)} –{' '}
+                                                {formatShortMonth(props.to)}
+                                            </span>
+                                            <span className="hidden sm:inline">
+                                                <MonthLabel
+                                                    month={props.from}
+                                                />{' '}
+                                                –{' '}
+                                                <MonthLabel month={props.to} />
+                                            </span>
+                                        </>
+                                    )}
                                     <ChevronDown className="opacity-60" />
                                 </Button>
                             </DropdownMenuTrigger>
@@ -209,18 +227,24 @@ export default function StatsShow(props: StatsProps) {
                         <DropdownMenuTrigger asChild>
                             <Button variant="outline">
                                 <Wallet />
-                                {props.selectedAccounts === null
-                                    ? t('All accounts')
-                                    : props.selectedAccounts.length === 1
-                                      ? props.accounts.find(
-                                            (account) =>
-                                                account.id ===
-                                                props.selectedAccounts![0],
-                                        )?.name
-                                      : tc(
-                                            ':count account|:count accounts',
-                                            props.selectedAccounts.length,
-                                        )}
+                                <span className="max-w-48 truncate">
+                                    {props.selectedAccounts === null
+                                        ? t('All accounts')
+                                        : props.selectedAccounts.length === 1
+                                          ? (props.accounts.find(
+                                                (account) =>
+                                                    account.id ===
+                                                    props.selectedAccounts![0],
+                                            )?.name ??
+                                            tc(
+                                                ':count account|:count accounts',
+                                                1,
+                                            ))
+                                          : tc(
+                                                ':count account|:count accounts',
+                                                props.selectedAccounts.length,
+                                            )}
+                                </span>
                                 <ChevronDown className="opacity-60" />
                             </Button>
                         </DropdownMenuTrigger>
@@ -248,7 +272,7 @@ export default function StatsShow(props: StatsProps) {
                 </div>
 
                 <nav
-                    className="-mx-4 flex gap-1 overflow-x-auto border-b px-4 sm:mx-0 sm:px-0"
+                    className="-mx-4 flex gap-1 overflow-x-auto overscroll-x-contain border-b px-4 sm:mx-0 sm:px-0"
                     aria-label={t('Views')}
                 >
                     {tabs.map((item) => (

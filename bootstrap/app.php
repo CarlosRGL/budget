@@ -11,6 +11,8 @@ use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\SubstituteBindings;
+use Inertia\Inertia;
+use Symfony\Component\HttpFoundation\Response;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -39,5 +41,17 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
+        );
+
+        // Inertia shows an answer it does not know in a sealed frame, where the
+        // link home of the 404 page is blocked: the browser opens the address instead.
+        // Only when a page is opened: a reload of part of a page keeps its 404.
+        $exceptions->respond(
+            fn (Response $response, Throwable $exception, Request $request) => $response->getStatusCode() === 404
+                && $request->isMethod('GET')
+                && $request->hasHeader('X-Inertia')
+                && ! $request->hasHeader('X-Inertia-Partial-Component')
+                    ? Inertia::location($request->fullUrl())
+                    : $response,
         );
     })->create();

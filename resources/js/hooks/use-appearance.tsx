@@ -54,6 +54,14 @@ const applyTheme = (appearance: Appearance): void => {
 
     document.documentElement.classList.toggle('dark', isDark);
     document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+
+    // The status bar follows theme-color, which only knows the system setting:
+    // a theme chosen in the app has to be written into both tags.
+    document
+        .querySelectorAll('meta[name="theme-color"]')
+        .forEach((meta) =>
+            meta.setAttribute('content', isDark ? '#0a0a0a' : '#ffffff'),
+        );
 };
 
 const subscribe = (callback: () => void) => {

@@ -51,9 +51,9 @@ export default function SimpleSpending({
                         text!.toLocaleLowerCase(intlLocale()).includes(query),
                     )),
     );
-    const spent = -visible
+    const spent = visible
         .filter((transaction) => !transaction.income)
-        .reduce((sum, transaction) => sum + transaction.amount, 0);
+        .reduce((sum, transaction) => sum - transaction.amount, 0);
 
     return (
         <>
@@ -97,7 +97,7 @@ export default function SimpleSpending({
                     </select>
                 </div>
 
-                <p className="px-1 text-sm text-muted-foreground">
+                <p className="text-sm text-muted-foreground">
                     {tc(
                         ':count transaction · :amount spent|:count transactions · :amount spent',
                         visible.length,
@@ -117,7 +117,10 @@ export default function SimpleSpending({
                         )}
                 </p>
 
-                <TransactionList transactions={visible} />
+                <TransactionList
+                    transactions={visible}
+                    filtered={transactions.length > 0}
+                />
             </div>
         </>
     );

@@ -32,18 +32,18 @@ type Props = {
  */
 export function pillClasses(category: BudgetCategory): string {
     if (category.available < 0) {
-        return 'ring-1 ring-inset bg-red-500/15 text-red-700 ring-red-500/40 dark:text-red-300';
+        return 'bg-red-500/15 text-red-700 dark:text-red-300';
     }
 
     if (category.target?.underfunded) {
-        return 'ring-1 ring-inset bg-amber-400/15 text-amber-700 ring-amber-500/40 dark:text-amber-300';
+        return 'bg-amber-400/15 text-amber-700 dark:text-amber-300';
     }
 
     if (category.available > 0) {
-        return 'ring-1 ring-inset bg-emerald-500/15 text-emerald-700 ring-emerald-500/30 dark:text-emerald-300';
+        return 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300';
     }
 
-    return 'ring-1 ring-inset bg-muted/60 text-muted-foreground ring-border';
+    return 'bg-muted/60 text-muted-foreground';
 }
 
 /**
@@ -100,7 +100,7 @@ export function AvailablePill({
                         category: category.name,
                     })}
                     className={cn(
-                        'relative inline-flex min-w-20 items-center justify-end overflow-hidden rounded-full px-2.5 py-0.5 text-sm font-medium tabular-nums transition hover:brightness-110',
+                        'relative inline-flex min-w-20 items-center justify-end overflow-hidden rounded-md px-2.5 py-0.5 text-sm font-medium tabular-nums transition hover:brightness-110 active:scale-[0.97]',
                         pillClasses(category),
                     )}
                 >

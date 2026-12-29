@@ -10,7 +10,7 @@ import { useCurrentUrl } from '@/hooks/use-current-url';
 import type { NavItem } from '@/types';
 
 export function NavMain({ items }: { items: NavItem[] }) {
-    const { isCurrentUrl } = useCurrentUrl();
+    const { isCurrentUrl, isCurrentOrParentUrl } = useCurrentUrl();
 
     return (
         <SidebarGroup className="px-2 py-0">
@@ -19,7 +19,11 @@ export function NavMain({ items }: { items: NavItem[] }) {
                     <SidebarMenuItem key={item.title}>
                         <SidebarMenuButton
                             asChild
-                            isActive={isCurrentUrl(item.href)}
+                            isActive={
+                                item.hasSubpages
+                                    ? isCurrentOrParentUrl(item.href)
+                                    : isCurrentUrl(item.href)
+                            }
                             tooltip={{ children: item.title }}
                         >
                             <Link href={item.href} prefetch>
@@ -28,7 +32,7 @@ export function NavMain({ items }: { items: NavItem[] }) {
                             </Link>
                         </SidebarMenuButton>
                         {!!item.badge && (
-                            <SidebarMenuBadge className="bg-amber-400 text-amber-950">
+                            <SidebarMenuBadge className="right-2 bg-amber-400 text-amber-950">
                                 {item.badge}
                             </SidebarMenuBadge>
                         )}

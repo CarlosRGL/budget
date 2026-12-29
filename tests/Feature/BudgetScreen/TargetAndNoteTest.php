@@ -58,6 +58,7 @@ class TargetAndNoteTest extends TestCase
 
         $this->put($url, ['type' => 'yearly', 'amount' => 100])->assertSessionHasErrors('type');
         $this->put($url, ['type' => 'set_aside', 'amount' => 0])->assertSessionHasErrors('amount');
+        $this->put($url, ['type' => 'by_date', 'amount' => 100, 'due_date' => '0027-03-15'])->assertSessionHasErrors('due_date');
         $this->put($url, ['type' => 'weekly', 'amount' => 100])->assertSessionHasErrors('weekday');
         $this->put($url, ['type' => 'weekly', 'amount' => 100, 'weekday' => 8])->assertSessionHasErrors('weekday');
         $this->put($url, ['type' => 'by_date', 'amount' => 100])->assertSessionHasErrors('due_date');

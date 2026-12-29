@@ -40,7 +40,7 @@ type Props = {
 export function MovesHistory({ open, onOpenChange, month, moves }: Props) {
     return (
         <Sheet open={open} onOpenChange={onOpenChange}>
-            <SheetContent className="w-full overflow-y-auto sm:max-w-md">
+            <SheetContent className="w-full overflow-y-auto overscroll-contain pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] sm:max-w-md">
                 <SheetHeader>
                     <SheetTitle>{t('Money move history')}</SheetTitle>
                     <SheetDescription>{formatMonth(month)}</SheetDescription>

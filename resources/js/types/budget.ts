@@ -71,5 +71,7 @@ export type BudgetPageProps = {
     note: string | null;
     groups: BudgetGroup[];
     moves: BudgetMoneyMove[];
+    /** Cents spent each day of the month, the 1st first. */
+    spentPerDay: number[];
     detail?: BudgetCategoryDetail | null;
 };

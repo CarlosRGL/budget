@@ -34,6 +34,7 @@ export function AssignedInput({ cents, onChange, label }: Props) {
         <input
             aria-label={label}
             inputMode="decimal"
+            enterKeyHint="done"
             value={draft ?? formatMoney(cents)}
             onFocus={(event) => {
                 setDraft(cents === 0 ? '' : moneyToInput(cents));
@@ -48,8 +49,10 @@ export function AssignedInput({ cents, onChange, label }: Props) {
                 }
 
                 if (event.key === 'Escape') {
+                    // currentTarget is null once the handler returns.
+                    const input = event.currentTarget;
                     setDraft(null);
-                    requestAnimationFrame(() => event.currentTarget?.blur());
+                    requestAnimationFrame(() => input.blur());
                 }
             }}
             className={cn(

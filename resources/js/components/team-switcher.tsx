@@ -84,6 +84,7 @@ export function TeamSwitcher({ inHeader = false }: TeamSwitcherProps) {
                                     ? 'max-w-[120px] truncate font-medium'
                                     : 'truncate font-semibold'
                             }
+                            title={currentTeam?.name}
                         >
                             {currentTeam?.name ?? t('Choose a household')}
                         </span>
@@ -121,13 +122,15 @@ export function TeamSwitcher({ inHeader = false }: TeamSwitcherProps) {
                         }
                         onSelect={() => switchTeam(team)}
                     >
-                        {team.name}
+                        <span className="min-w-0 [overflow-wrap:anywhere]">
+                            {team.name}
+                        </span>
                         {currentTeam?.id === team.id && (
                             <Check
                                 className={
                                     inHeader
-                                        ? 'ml-auto size-4'
-                                        : 'ml-auto h-4 w-4'
+                                        ? 'ml-auto size-4 shrink-0'
+                                        : 'ml-auto h-4 w-4 shrink-0'
                                 }
                             />
                         )}

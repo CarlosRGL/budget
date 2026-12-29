@@ -324,6 +324,42 @@ class BudgetCalculatorTest extends TestCase
         $this->assertSame(0, $october->category($courses)->available);
     }
 
+    public function test_a_month_without_data_hands_the_envelopes_over_unchanged()
+    {
+        $courses = $this->category('Courses');
+        $loisirs = $this->category('Loisirs');
+        $this->income(100_000, '2026-01-05');
+        $this->assign($courses, '2026-01', 30_000);
+        $this->spend($courses, 10_000, '2026-01-12');
+        $this->assign($loisirs, '2026-01', 5_000);
+        $this->spend($loisirs, 8_000, '2026-01-20');
+
+        // Nothing at all from February to September.
+        $october = $this->month('2026-10');
+
+        $this->assertSame(20_000, $october->category($courses)->carryover);
+        $this->assertSame(0, $october->category($loisirs)->carryover);
+        // 100 000 received, 35 000 assigned, 3 000 overspent in January.
+        $this->assertSame(62_000, $october->readyToAssign);
+        $this->assertSame(0, $this->calculator->categoryDetail($this->team, $courses, CarbonImmutable::parse('2026-10-01'))->spentLastMonth);
+    }
+
+    public function test_a_transaction_dated_centuries_ago_does_not_slow_the_budget_down()
+    {
+        $courses = $this->category('Courses');
+        $this->assign($courses, '2026-10', 30_000);
+        $this->spend($courses, 1_000, '0026-10-12');
+
+        // Walking through every month since the year 26 would build 24 000 of them.
+        memory_reset_peak_usage();
+        $before = memory_get_usage();
+        $october = $this->month('2026-10');
+
+        $this->assertSame(30_000, $october->category($courses)->available);
+        $this->assertSame(-1_000, $this->month('0026-10')->category($courses)->activity);
+        $this->assertLessThan(5 * 1024 * 1024, memory_get_peak_usage() - $before);
+    }
+
     public function test_it_computes_three_years_of_a_busy_household_quickly()
     {
         $categories = Category::factory()->count(50)->for($this->team)->for($this->group, 'group')->create();

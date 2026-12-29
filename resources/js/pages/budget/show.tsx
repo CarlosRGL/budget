@@ -1,5 +1,5 @@
 import { Head, router, usePage } from "@inertiajs/react";
-import { Eye, EyeOff, FolderPlus, Search } from "lucide-react";
+import { Eye, EyeOff, FolderPlus, Mails, Search } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { budgetActions } from "@/components/budget/budget-actions";
 import { NameDialog } from "@/components/budget/budget-dialogs";
@@ -12,6 +12,7 @@ import {
 import { BulkBar } from "@/components/budget/bulk-bar";
 import { CategoryDetail } from "@/components/budget/category-detail";
 import { MonthSummary } from "@/components/budget/month-summary";
+import { EmptyState } from "@/components/empty-state";
 import PendingInvitationsModal from "@/components/pending-invitations-modal";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -98,6 +99,7 @@ export default function BudgetShow({
     note,
     groups,
     moves,
+    spentPerDay,
     detail,
     pendingInvitations = [],
 }: Props) {
@@ -126,7 +128,8 @@ export default function BudgetShow({
     }, [team]);
 
     // The detail sits next to the table on wide screens, in a sheet otherwise.
-    const wide = useMediaQuery("(min-width: 1280px)");
+    // Below 1440px the panel left the category names 45px: one letter each.
+    const wide = useMediaQuery("(min-width: 1440px)");
     const [showInvitations, setShowInvitations] = useState(
         pendingInvitations.length > 0,
     );
@@ -245,7 +248,7 @@ export default function BudgetShow({
                 />
 
                 <div className="flex flex-wrap items-center gap-2">
-                    <div className="-mx-3 flex gap-1 overflow-x-auto px-3 sm:mx-0 sm:flex-wrap sm:px-0">
+                    <div className="-mx-3 flex gap-1 overflow-x-auto overscroll-x-contain px-3 sm:mx-0 sm:flex-wrap sm:px-0">
                         {filters.map((candidate) => (
                             <Button
                                 key={candidate.key}
@@ -333,23 +336,19 @@ export default function BudgetShow({
                     )}
                 >
                     {groups.length === 0 ? (
-                        <div className="rounded-xl border border-dashed p-10 text-center">
-                            <p className="font-medium">
-                                {t("No categories yet.")}
-                            </p>
-                            <p className="mt-1 text-sm text-muted-foreground">
-                                {t(
-                                    "Start with a group (“Everyday spending”, “Bills”…), then add your envelopes to it.",
-                                )}
-                            </p>
-                            <Button
-                                className="mt-4"
-                                onClick={() => setNewGroupOpen(true)}
-                            >
-                                <FolderPlus />
-                                {t("Create a group")}
-                            </Button>
-                        </div>
+                        <EmptyState
+                            icon={Mails}
+                            title={t("No categories yet.")}
+                            description={t(
+                                "Start with a group (“Everyday spending”, “Bills”…), then add your envelopes to it.",
+                            )}
+                            action={
+                                <Button onClick={() => setNewGroupOpen(true)}>
+                                    <FolderPlus />
+                                    {t("Create a group")}
+                                </Button>
+                            }
+                        />
                     ) : (
                         <BudgetTable
                             team={team}
@@ -384,6 +383,7 @@ export default function BudgetShow({
                                 <MonthSummary
                                     month={month}
                                     groups={groups}
+                                    spentPerDay={spentPerDay}
                                     readyToAssign={readyToAssign}
                                     uncategorizedActivity={
                                         uncategorizedActivity
@@ -402,7 +402,7 @@ export default function BudgetShow({
                 onOpenChange={(open) => !open && select(null)}
             >
                 <SheetContent
-                    className="w-full overflow-y-auto p-4 sm:max-w-md"
+                    className="w-full overflow-y-auto overscroll-contain p-4 pt-[calc(1rem+env(safe-area-inset-top,0px))] pb-[calc(1rem+env(safe-area-inset-bottom,0px))] sm:max-w-md"
                     // No keyboard popping up on phones as the sheet opens.
                     onOpenAutoFocus={(event) => event.preventDefault()}
                 >

@@ -160,6 +160,8 @@ export default function LoanShow({
     }));
     const years = [...new Set(months.map((row) => row.month.slice(0, 4)))];
     const step = years.length > 20 ? 5 : years.length > 10 ? 2 : 1;
+    const nearStart =
+        months.findIndex((row) => row.month === today) < months.length / 2;
     const ticks = months
         .map((row) => row.month)
         .filter(
@@ -414,7 +416,10 @@ export default function LoanShow({
                                     strokeDasharray="4 4"
                                     label={{
                                         value: t('Today'),
-                                        position: 'insideTopRight',
+                                        // On the side with room: the other one is the axis.
+                                        position: nearStart
+                                            ? 'insideTopLeft'
+                                            : 'insideTopRight',
                                         fill: 'var(--muted-foreground)',
                                         fontSize: 12,
                                     }}
@@ -491,9 +496,9 @@ export default function LoanShow({
                 </div>
 
                 <div className="grid gap-4 2xl:gap-6">
-                    <section className="overflow-x-auto rounded-xl border border-sidebar-border/70 max-sm:-mx-4 max-sm:rounded-none max-sm:border-x-0 dark:border-sidebar-border">
+                    <section className="overflow-x-auto overscroll-x-contain rounded-xl border border-sidebar-border/70 max-sm:-mx-4 max-sm:rounded-none max-sm:border-x-0 dark:border-sidebar-border">
                         <table className="w-full text-sm whitespace-nowrap">
-                            <thead className="bg-muted/50 text-left text-xs text-muted-foreground uppercase">
+                            <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
                                 <tr>
                                     <th className="px-4 py-2 font-medium">
                                         {t('Line')}
@@ -557,9 +562,9 @@ export default function LoanShow({
                         </table>
                     </section>
 
-                    <section className="overflow-x-auto rounded-xl border border-sidebar-border/70 max-sm:-mx-4 max-sm:rounded-none max-sm:border-x-0 dark:border-sidebar-border">
+                    <section className="overflow-x-auto overscroll-x-contain rounded-xl border border-sidebar-border/70 max-sm:-mx-4 max-sm:rounded-none max-sm:border-x-0 dark:border-sidebar-border">
                         <table className="w-full text-sm whitespace-nowrap">
-                            <thead className="bg-muted/50 text-left text-xs text-muted-foreground uppercase">
+                            <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
                                 <tr>
                                     <th className="px-4 py-2 font-medium">
                                         {t('Year')}

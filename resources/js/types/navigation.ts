@@ -11,6 +11,8 @@ export type NavItem = {
     href: NonNullable<InertiaLinkProps['href']>;
     icon?: LucideIcon | null;
     isActive?: boolean;
+    /** Also current on the pages below it (a month, a detail page). */
+    hasSubpages?: boolean;
     /** Small counter shown at the end of the item, hidden when zero. */
     badge?: number;
 };

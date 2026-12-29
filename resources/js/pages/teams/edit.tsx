@@ -149,7 +149,7 @@ export default function TeamEdit({
                 </div>
 
                 <div className="space-y-6">
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between gap-4">
                         <Heading
                             variant="small"
                             title={t('Household members')}
@@ -175,9 +175,9 @@ export default function TeamEdit({
                             <div
                                 key={member.id}
                                 data-test="member-row"
-                                className="flex items-center justify-between rounded-lg border p-4"
+                                className="flex items-center justify-between gap-4 rounded-lg border p-4"
                             >
-                                <div className="flex items-center gap-4">
+                                <div className="flex min-w-0 items-center gap-4">
                                     <Avatar className="h-10 w-10">
                                         {member.avatar ? (
                                             <AvatarImage
@@ -189,17 +189,17 @@ export default function TeamEdit({
                                             {getInitials(member.name)}
                                         </AvatarFallback>
                                     </Avatar>
-                                    <div>
-                                        <div className="font-medium">
+                                    <div className="min-w-0">
+                                        <div className="font-medium [overflow-wrap:anywhere]">
                                             {member.name}
                                         </div>
-                                        <div className="text-sm text-muted-foreground">
+                                        <div className="text-sm [overflow-wrap:anywhere] text-muted-foreground">
                                             {member.email}
                                         </div>
                                     </div>
                                 </div>
 
-                                <div className="flex items-center gap-2">
+                                <div className="flex shrink-0 items-center gap-2">
                                     {member.role !== 'owner' &&
                                     permissions.canUpdateMember ? (
                                         <DropdownMenu>
@@ -281,14 +281,14 @@ export default function TeamEdit({
                                 <div
                                     key={invitation.code}
                                     data-test="invitation-row"
-                                    className="flex items-center justify-between rounded-lg border p-4"
+                                    className="flex items-center justify-between gap-4 rounded-lg border p-4"
                                 >
-                                    <div className="flex items-center gap-4">
-                                        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-muted">
+                                    <div className="flex min-w-0 items-center gap-4">
+                                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted">
                                             <Mail className="h-5 w-5 text-muted-foreground" />
                                         </div>
-                                        <div>
-                                            <div className="font-medium">
+                                        <div className="min-w-0">
+                                            <div className="font-medium [overflow-wrap:anywhere]">
                                                 {invitation.email}
                                             </div>
                                             <div className="text-sm text-muted-foreground">
@@ -309,7 +309,7 @@ export default function TeamEdit({
                                         </div>
                                     </div>
 
-                                    <div className="flex items-center gap-1">
+                                    <div className="flex shrink-0 items-center gap-1">
                                         <Button
                                             variant="outline"
                                             size="sm"

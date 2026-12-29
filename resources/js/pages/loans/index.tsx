@@ -1,5 +1,6 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import { Landmark, Plus } from 'lucide-react';
+import { EmptyState } from '@/components/empty-state';
 import Heading from '@/components/heading';
 import type {
     LoanAccount,
@@ -43,7 +44,7 @@ export default function LoansIndex({ loans, accounts, categoryGroups }: Props) {
                             'Outstanding principal, interest and end of each loan.',
                         )}
                     />
-                    {!isViewer && (
+                    {!isViewer && loans.length > 0 && (
                         <LoanFormDialog
                             accounts={accounts}
                             categoryGroups={categoryGroups}
@@ -57,15 +58,32 @@ export default function LoansIndex({ loans, accounts, categoryGroups }: Props) {
                 </div>
 
                 {loans.length === 0 && (
-                    <div className="rounded-xl border border-dashed p-10 text-center">
-                        <Landmark className="mx-auto size-8 text-muted-foreground" />
-                        <p className="mt-3 font-medium">{t('No loan yet.')}</p>
-                        <p className="mt-1 text-sm text-muted-foreground">
-                            {t(
-                                'Add one from your bank’s “Loan details” to track its repayment.',
-                            )}
-                        </p>
-                    </div>
+                    <EmptyState
+                        icon={Landmark}
+                        title={t('No loan yet.')}
+                        description={
+                            isViewer
+                                ? t(
+                                      'The household’s loans show up here once added, with what is left to repay.',
+                                  )
+                                : t(
+                                      'Add one from your bank’s “Loan details” to track its repayment.',
+                                  )
+                        }
+                        action={
+                            !isViewer && (
+                                <LoanFormDialog
+                                    accounts={accounts}
+                                    categoryGroups={categoryGroups}
+                                >
+                                    <Button>
+                                        <Plus />
+                                        {t('Add a loan')}
+                                    </Button>
+                                </LoanFormDialog>
+                            )
+                        }
+                    />
                 )}
 
                 <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
@@ -86,7 +104,10 @@ export default function LoansIndex({ loans, accounts, categoryGroups }: Props) {
                             >
                                 <div className="flex items-start justify-between gap-3">
                                     <div className="min-w-0">
-                                        <h2 className="truncate font-semibold">
+                                        <h2
+                                            className="truncate font-semibold"
+                                            title={loan.name}
+                                        >
                                             {loan.name}
                                         </h2>
                                         <p className="text-xs text-muted-foreground">
@@ -98,7 +119,7 @@ export default function LoansIndex({ loans, accounts, categoryGroups }: Props) {
                                                 ` · ${loan.account.name}`}
                                         </p>
                                     </div>
-                                    <div className="text-right">
+                                    <div className="shrink-0 text-right">
                                         <p className="text-xs text-muted-foreground">
                                             {t('Outstanding principal')}
                                         </p>

@@ -193,7 +193,7 @@ export function LoanFormDialog({
     return (
         <Dialog open={open} onOpenChange={changeOpen}>
             <DialogTrigger asChild>{children}</DialogTrigger>
-            <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-xl">
+            <DialogContent className="max-h-[90dvh] overflow-y-auto overscroll-contain sm:max-w-xl">
                 <form onSubmit={submit} className="space-y-5">
                     <DialogHeader>
                         <DialogTitle>

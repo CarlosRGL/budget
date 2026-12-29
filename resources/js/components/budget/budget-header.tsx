@@ -8,6 +8,7 @@ import {
     Wand2,
 } from 'lucide-react';
 import { useState } from 'react';
+import { MonthLabel } from '@/components/month-label';
 import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
@@ -22,7 +23,7 @@ import {
     PopoverContent,
     PopoverTrigger,
 } from '@/components/ui/popover';
-import { currentMonth, formatMonth } from '@/lib/dates';
+import { currentMonth } from '@/lib/dates';
 import { t } from '@/lib/i18n';
 import { formatMoney } from '@/lib/money';
 import { cn } from '@/lib/utils';
@@ -58,7 +59,8 @@ export function BudgetHeader({
 
     return (
         <header className="flex flex-wrap items-center gap-x-2 gap-y-2 sm:gap-x-6 sm:gap-y-3">
-            <div className="flex min-w-0 items-center gap-1">
+            {/* The arrow itself, not the padding of its button, sits on the page edge. */}
+            <div className="-ml-2.5 flex min-w-0 items-center gap-1">
                 <Button variant="ghost" size="icon" asChild>
                     <Link
                         href={show({
@@ -72,7 +74,7 @@ export function BudgetHeader({
                     </Link>
                 </Button>
                 <h1 className="text-center text-xl font-semibold first-letter:uppercase sm:min-w-44 sm:text-2xl">
-                    {formatMonth(month)}
+                    <MonthLabel month={month} />
                 </h1>
                 <Button variant="ghost" size="icon" asChild>
                     <Link

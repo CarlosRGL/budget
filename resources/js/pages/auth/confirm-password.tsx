@@ -45,11 +45,13 @@ export default function ConfirmPassword() {
 
                         <div className="flex items-center">
                             <Button
-                                className="w-full"
+                                className="relative w-full"
                                 disabled={processing}
                                 data-test="confirm-password-button"
                             >
-                                {processing && <Spinner />}
+                                {processing && (
+                                    <Spinner className="absolute left-3" />
+                                )}
                                 {t('Confirm password')}
                             </Button>
                         </div>

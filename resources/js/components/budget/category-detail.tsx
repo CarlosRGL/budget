@@ -133,7 +133,10 @@ export function CategoryDetail({
             <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                     <p className="text-xs text-muted-foreground">{groupName}</p>
-                    <h2 className="truncate text-lg font-semibold">
+                    <h2
+                        className="truncate text-lg font-semibold"
+                        title={category.name}
+                    >
                         {category.name}
                     </h2>
                 </div>
@@ -141,7 +144,7 @@ export function CategoryDetail({
                     <Button
                         variant="ghost"
                         size="icon"
-                        className="size-7"
+                        className="size-7 shrink-0"
                         onClick={onClose}
                         aria-label={t('Close the detail')}
                     >
@@ -170,7 +173,8 @@ export function CategoryDetail({
                     <span className="text-muted-foreground">
                         {t('Assigned this month')}
                     </span>
-                    <span className="w-32">
+                    {/* The amount, not the edge of its field, lines up with the others. */}
+                    <span className="-mr-[9px] w-32">
                         <AssignedInput
                             cents={category.assigned}
                             label={t('Assigned to :category', {

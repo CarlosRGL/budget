@@ -1,5 +1,6 @@
-import { ArrowDown, ArrowUp } from 'lucide-react';
+import { ArrowDown, ArrowUp, ChartColumn } from 'lucide-react';
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
+import { EmptyState } from '@/components/empty-state';
 import {
     ChartContainer,
     ChartLegend,
@@ -130,9 +131,14 @@ export function SpendingTrends(props: StatsProps) {
                 </div>
 
                 {total === 0 ? (
-                    <p className="py-16 text-center text-sm text-muted-foreground">
-                        {t('No spending over this period.')}
-                    </p>
+                    <EmptyState
+                        bare
+                        icon={ChartColumn}
+                        title={t('No spending over the period.')}
+                        description={t(
+                            'Choose a longer period, or other accounts, above.',
+                        )}
+                    />
                 ) : (
                     <ChartContainer
                         config={config}
@@ -209,6 +215,8 @@ export function SpendingTrends(props: StatsProps) {
                                             : 0
                                     }
                                     maxBarSize={72}
+                                    animationDuration={300}
+                                    animationEasing="ease-out"
                                 />
                             ))}
                         </BarChart>
