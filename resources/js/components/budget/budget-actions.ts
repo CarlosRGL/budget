@@ -1,35 +1,35 @@
-import { router } from "@inertiajs/react";
-import type { VisitOptions } from "@inertiajs/core";
-import { toast } from "sonner";
+import { router } from '@inertiajs/react';
+import type { VisitOptions } from '@inertiajs/core';
+import { toast } from 'sonner';
 import {
     autoAssign as autoAssignRoute,
     order as orderRoute,
-} from "@/routes/budget";
-import { update as assignmentRoute } from "@/routes/budget/assignment";
+} from '@/routes/budget';
+import { update as assignmentRoute } from '@/routes/budget/assignment';
 import {
     destroy as destroyCategoryRoute,
     store as storeCategoryRoute,
     update as updateCategoryRoute,
-} from "@/routes/budget/categories";
+} from '@/routes/budget/categories';
 import {
     destroy as destroyGroupRoute,
     store as storeGroupRoute,
     update as updateGroupRoute,
-} from "@/routes/budget/groups";
-import { store as moveRoute } from "@/routes/budget/moves";
-import { update as noteRoute } from "@/routes/budget/note";
+} from '@/routes/budget/groups';
+import { store as moveRoute } from '@/routes/budget/moves';
+import { update as noteRoute } from '@/routes/budget/note';
 import {
     bulk as bulkSnoozeRoute,
     destroy as unsnoozeRoute,
     store as snoozeRoute,
-} from "@/routes/budget/snooze";
+} from '@/routes/budget/snooze';
 import {
     destroy as destroyTargetRoute,
     update as targetRoute,
-} from "@/routes/budget/target";
-import type { BudgetPageProps, BudgetTarget } from "@/types/budget";
-import { record, snapshotOf } from "./budget-undo";
-import type { BudgetSnapshot } from "./budget-undo";
+} from '@/routes/budget/target';
+import type { BudgetPageProps, BudgetTarget } from '@/types/budget';
+import { record, snapshotOf } from './budget-undo';
+import type { BudgetSnapshot } from './budget-undo';
 
 /**
  * Every change made on the budget screen: they keep the page state (selected
@@ -49,14 +49,17 @@ const options = (extra: Partial<VisitOptions> = {}): Partial<VisitOptions> => ({
 });
 
 export type AutoAssignStrategy =
-    "underfunded" | "last_month" | "average" | "reset";
+    | 'underfunded'
+    | 'last_month'
+    | 'average'
+    | 'reset';
 
 export type TargetData = {
-    type: BudgetTarget["type"];
+    type: BudgetTarget['type'];
     amount: number;
     weekday: number | null;
     due_date: string | null;
-    repeat: "yearly" | null;
+    repeat: 'yearly' | null;
 };
 
 /**
@@ -129,7 +132,7 @@ export function budgetActions(
         saveMonthNote(note: string) {
             router.put(
                 noteRoute({ current_team: team, month }).url,
-                { note: note.trim() === "" ? null : note },
+                { note: note.trim() === '' ? null : note },
                 options(),
             );
         },
