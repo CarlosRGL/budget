@@ -26,7 +26,6 @@ import {
     SidebarMenu,
     SidebarMenuButton,
     SidebarMenuItem,
-    SidebarSeparator,
     useSidebar,
 } from '@/components/ui/sidebar';
 import { useCurrentUrl } from '@/hooks/use-current-url';
@@ -44,7 +43,7 @@ import { t } from '@/lib/i18n';
 
 export function AppSidebar() {
     const page = usePage();
-    const { isCurrentUrl } = useCurrentUrl();
+    const { isCurrentUrl, isCurrentOrParentUrl } = useCurrentUrl();
     const team = page.props.currentTeam;
     const isViewer = useIsViewer();
     const dashboardUrl = team
@@ -70,17 +69,33 @@ export function AppSidebar() {
         ? []
         : isViewer
           ? [
-                { title: t('This month'), href: dashboardUrl, icon: Wallet },
+                {
+                    title: t('This month'),
+                    href: dashboardUrl,
+                    icon: Wallet,
+                    hasSubpages: true,
+                },
                 {
                     title: t('Spending'),
                     href: spending({ current_team: team.slug }),
                     icon: Receipt,
+                    hasSubpages: true,
                 },
                 { title: t('Trends'), href: stats(team.slug), icon: ChartPie },
-                { title: t('Loans'), href: loans(team.slug), icon: HandCoins },
+                {
+                    title: t('Loans'),
+                    href: loans(team.slug),
+                    icon: HandCoins,
+                    hasSubpages: true,
+                },
             ]
           : [
-                { title: t('Budget'), href: dashboardUrl, icon: Wallet },
+                {
+                    title: t('Budget'),
+                    href: dashboardUrl,
+                    icon: Wallet,
+                    hasSubpages: true,
+                },
                 {
                     title: t('All accounts'),
                     href: accountsIndex(team.slug),
@@ -92,7 +107,12 @@ export function AppSidebar() {
                     href: stats(team.slug),
                     icon: ChartPie,
                 },
-                { title: t('Loans'), href: loans(team.slug), icon: HandCoins },
+                {
+                    title: t('Loans'),
+                    href: loans(team.slug),
+                    icon: HandCoins,
+                    hasSubpages: true,
+                },
                 {
                     title: t('Payees'),
                     href: payees(team.slug),
@@ -119,12 +139,12 @@ export function AppSidebar() {
                 </SidebarMenu>
             </SidebarHeader>
 
-            <SidebarContent>
+            {/* Space alone separates the groups: tight inside, wide between. */}
+            <SidebarContent className="gap-5 pt-2">
                 <NavMain items={mainNavItems} />
-                <SidebarSeparator className="mx-0" />
                 <NavAccounts readOnly={isViewer} />
                 {team && !isViewer && (
-                    <SidebarGroup className="mt-auto py-1">
+                    <SidebarGroup className="mt-auto py-0">
                         <SidebarMenu>
                             <SidebarMenuItem>
                                 <CreateAccountDialog>
@@ -141,7 +161,7 @@ export function AppSidebar() {
                             <SidebarMenuItem>
                                 <SidebarMenuButton
                                     asChild
-                                    isActive={isCurrentUrl(
+                                    isActive={isCurrentOrParentUrl(
                                         bankConnections(team.slug),
                                     )}
                                     tooltip={{

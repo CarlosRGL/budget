@@ -51,6 +51,21 @@ class BudgetPageTest extends TestCase
                 ->missing('detail'));
     }
 
+    public function test_the_budget_gives_the_spending_of_each_day_of_the_month()
+    {
+        $groceries = $this->category($this->group('Quotidien'), 'Courses');
+        $this->spend($groceries, 12_50, '2026-02-01');
+        $this->spend($groceries, 40_00, '2026-02-28');
+
+        $days = array_fill(0, 28, 0);
+        $days[0] = 12_50;
+        $days[27] = 40_00;
+
+        $this->get(route('budget.show', $this->params(['month' => '2026-02'])))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->where('spentPerDay', $days));
+    }
+
     public function test_a_malformed_month_is_not_found()
     {
         foreach (['2026-13', '2026-1', 'octobre', '2026-10-01'] as $month) {

@@ -1,6 +1,7 @@
 import { usePasskeyRegister } from '@laravel/passkeys/react';
 import { useState } from 'react';
 import InputError from '@/components/input-error';
+import { StableLabel } from '@/components/stable-label';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -100,7 +101,10 @@ export default function PasskeyRegistration({ onSuccess }: Props) {
 
             <div className="flex gap-2">
                 <Button type="submit" disabled={isLoading || !name.trim()}>
-                    {isLoading ? t('Saving…') : t('Save passkey')}
+                    <StableLabel
+                        labels={[t('Save passkey'), t('Saving…')]}
+                        current={isLoading ? t('Saving…') : t('Save passkey')}
+                    />
                 </Button>
                 <Button type="button" variant="ghost" onClick={handleCancel}>
                     {t('Cancel')}

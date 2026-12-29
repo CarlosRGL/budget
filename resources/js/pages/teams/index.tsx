@@ -63,10 +63,10 @@ export default function TeamsIndex({ teams }: Props) {
                                 data-test="team-row"
                                 className="flex items-center justify-between gap-4 rounded-lg border p-4"
                             >
-                                <div className="flex items-center gap-4">
-                                    <div>
+                                <div className="flex min-w-0 items-center gap-4">
+                                    <div className="min-w-0">
                                         <div className="flex items-center gap-2">
-                                            <span className="font-medium">
+                                            <span className="min-w-0 font-medium [overflow-wrap:anywhere]">
                                                 {team.name}
                                             </span>
                                             {team.isPersonal ? (
@@ -82,7 +82,7 @@ export default function TeamsIndex({ teams }: Props) {
                                 </div>
 
                                 <TooltipProvider>
-                                    <div className="flex items-center gap-2">
+                                    <div className="flex shrink-0 items-center gap-2">
                                         {canLeaveTeam ? (
                                             <Tooltip>
                                                 <TooltipTrigger asChild>

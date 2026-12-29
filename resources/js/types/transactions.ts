@@ -40,9 +40,17 @@ export type RegisterTransaction = {
 
 export type Register = {
     filter: 'inbox' | null;
+    /** What was searched, empty when nothing was. */
+    search: string;
     balances: { cleared: number; uncleared: number; working: number } | null;
     transactions: RegisterTransaction[];
-    truncated: boolean;
+    page: {
+        current: number;
+        last: number;
+        from: number;
+        to: number;
+        total: number;
+    };
 };
 
 export type PickerCategory = NamedRef & { hidden: boolean; available: number };

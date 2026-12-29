@@ -11,8 +11,10 @@ import { overview, spending } from '@/routes/simple';
 import { show as stats } from '@/routes/stats';
 import { t } from '@/lib/i18n';
 
+// A long press on a tab neither selects its label nor opens the link preview.
+// The tap highlight is off (app.css), so a press shows as a slight shrink.
 const tabClass =
-    'relative flex flex-1 flex-col items-center justify-center gap-0.5 pt-2 pb-1 text-[11px] font-medium transition-colors';
+    'relative flex flex-1 flex-col items-center justify-center gap-0.5 pt-2 pb-1 text-[11px] font-medium transition-[color,scale] duration-150 ease-[var(--ease-out-quint)] active:scale-[0.97] select-none [-webkit-touch-callout:none]';
 
 function Tab({
     href,
@@ -77,7 +79,7 @@ export function MobileTabBar() {
     return (
         <nav
             aria-label={t('Main navigation')}
-            className="fixed inset-x-0 bottom-0 z-40 flex border-t border-sidebar-border/70 bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden dark:border-sidebar-border"
+            className="fixed inset-x-0 bottom-0 z-40 flex border-t border-sidebar-border/70 bg-background/90 pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] backdrop-blur-md md:hidden dark:border-sidebar-border"
         >
             {isViewer ? (
                 <>

@@ -22,10 +22,12 @@ export default function AppSidebarLayout({
     return (
         <AppShell variant="sidebar">
             <AppSidebar />
-            {/* Room for the tab bar and the iPhone home indicator on phones. */}
+            {/* Room for the tab bar and the iPhone home indicator on phones,
+                and for the notch in landscape (the sidebar covers the left
+                side from md up). */}
             <AppContent
                 variant="sidebar"
-                className="min-w-0 overflow-x-clip pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0"
+                className="min-w-0 overflow-x-clip pr-[env(safe-area-inset-right)] pb-[calc(4rem+env(safe-area-inset-bottom))] max-md:pl-[env(safe-area-inset-left)] md:pb-0"
             >
                 <AppSidebarHeader breadcrumbs={breadcrumbs} />
                 <BankRenewalBanner />

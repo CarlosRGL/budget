@@ -1,5 +1,6 @@
 import { Link, usePage } from '@inertiajs/react';
 import { ChevronRight } from 'lucide-react';
+import { AccountIcon } from '@/components/account-icon';
 import { Money } from '@/components/money';
 import {
     Collapsible,
@@ -40,10 +41,13 @@ function AccountItem({
         return (
             <SidebarMenuItem>
                 <div className="flex h-8 items-center gap-2 px-2 text-sm">
-                    <span className="truncate">{account.name}</span>
+                    <AccountIcon type={account.type} className="-mx-0.5" />
+                    <span className="truncate" title={account.name}>
+                        {account.name}
+                    </span>
                     <Money
                         cents={account.balance}
-                        className="ml-auto text-xs text-sidebar-foreground/80"
+                        className="ml-auto shrink-0 text-xs text-sidebar-foreground/80"
                     />
                 </div>
             </SidebarMenuItem>
@@ -54,10 +58,15 @@ function AccountItem({
         <SidebarMenuItem>
             <SidebarMenuButton asChild isActive={isCurrentUrl(href)}>
                 <Link href={href} prefetch>
-                    <span className="truncate">{account.name}</span>
+                    {/* 20px in the 16px column of the menu icons: the names line up with theirs. */}
+                    <AccountIcon type={account.type} className="-mx-0.5" />
+                    <span className="truncate" title={account.name}>
+                        {account.name}
+                    </span>
+                    {/* The menu button truncates its last span: keep the balance whole, the name gives way. */}
                     <Money
                         cents={account.balance}
-                        className="ml-auto text-xs text-sidebar-foreground/80"
+                        className="ml-auto shrink-0 text-xs text-sidebar-foreground/80"
                     />
                 </Link>
             </SidebarMenuButton>
@@ -79,10 +88,10 @@ export function NavAccounts({ readOnly = false }: { readOnly?: boolean }) {
     const { sections, closed } = sidebarAccounts;
 
     return (
-        <div className="group-data-[collapsible=icon]:hidden">
+        <div className="flex flex-col gap-4 group-data-[collapsible=icon]:hidden">
             {sections.map((section) => (
-                <SidebarGroup key={section.key} className="py-1">
-                    <SidebarGroupLabel className="flex justify-between tracking-wide uppercase">
+                <SidebarGroup key={section.key} className="py-0">
+                    <SidebarGroupLabel className="justify-between">
                         <span>{sectionTitles[section.key]}</span>
                         <Money cents={section.total} />
                     </SidebarGroupLabel>
@@ -100,20 +109,20 @@ export function NavAccounts({ readOnly = false }: { readOnly?: boolean }) {
             ))}
 
             {sections.length === 0 && (
-                <p className="px-4 py-2 text-sm text-muted-foreground">
+                <p className="px-4 text-sm text-muted-foreground">
                     {t('No accounts yet.')}
                 </p>
             )}
 
             {closed.length > 0 && !readOnly && (
                 <Collapsible asChild className="group/closed">
-                    <SidebarGroup className="py-1">
+                    <SidebarGroup className="py-0">
                         <SidebarGroupLabel asChild>
-                            <CollapsibleTrigger className="flex w-full items-center gap-1 tracking-wide uppercase">
-                                <ChevronRight className="transition-transform group-data-[state=open]/closed:rotate-90" />
+                            <CollapsibleTrigger className="w-full gap-1">
                                 {t('Closed (:count)', {
                                     count: closed.length,
                                 })}
+                                <ChevronRight className="transition-transform group-data-[state=open]/closed:rotate-90" />
                             </CollapsibleTrigger>
                         </SidebarGroupLabel>
                         <CollapsibleContent>

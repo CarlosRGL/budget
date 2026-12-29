@@ -6,8 +6,10 @@
 
         {{-- Installable app (PWA): standalone on the home screen, dark status bar. --}}
         <link rel="manifest" href="/manifest.webmanifest">
-        <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
-        <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+        {{-- A theme chosen in the app wins over the system one (null means dark, as for the class above). --}}
+        @php($themeColor = ['dark' => '#0a0a0a', 'light' => '#ffffff'][$appearance ?? 'dark'] ?? null)
+        <meta name="theme-color" content="{{ $themeColor ?? '#0a0a0a' }}" media="(prefers-color-scheme: dark)">
+        <meta name="theme-color" content="{{ $themeColor ?? '#ffffff' }}" media="(prefers-color-scheme: light)">
         <meta name="mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-title" content="Budget">
@@ -28,14 +30,17 @@
             })();
         </script>
 
-        {{-- Inline style to set the HTML background color based on our theme in app.css --}}
+        {{-- Inline style to set the HTML background color based on our theme in app.css.
+             color-scheme also darkens native controls (selects, date pickers) before the app loads. --}}
         <style>
             html {
                 background-color: oklch(1 0 0);
+                color-scheme: light;
             }
 
             html.dark {
                 background-color: oklch(0.145 0 0);
+                color-scheme: dark;
             }
         </style>
 

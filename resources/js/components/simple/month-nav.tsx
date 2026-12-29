@@ -1,7 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { MonthLabel } from '@/components/month-label';
 import { Button } from '@/components/ui/button';
-import { formatMonth } from '@/lib/dates';
 import { t } from '@/lib/i18n';
 
 /**
@@ -17,7 +17,8 @@ export function MonthNav({
     nextHref: string;
 }) {
     return (
-        <div className="flex items-center gap-1">
+        // The arrow itself, not the padding of its button, sits on the page edge.
+        <div className="-ml-2.5 flex items-center gap-1">
             <Button variant="ghost" size="icon" asChild>
                 <Link
                     href={previousHref}
@@ -28,7 +29,7 @@ export function MonthNav({
                 </Link>
             </Button>
             <h1 className="min-w-40 text-center text-xl font-semibold first-letter:uppercase sm:text-2xl">
-                {formatMonth(month)}
+                <MonthLabel month={month} />
             </h1>
             <Button variant="ghost" size="icon" asChild>
                 <Link

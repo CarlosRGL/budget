@@ -1,3 +1,5 @@
+import { ReceiptText } from 'lucide-react';
+import { EmptyState } from '@/components/empty-state';
 import { Money } from '@/components/money';
 import { cn } from '@/lib/utils';
 import { intlLocale, t } from '@/lib/i18n';
@@ -24,9 +26,12 @@ const dayFormat = new Intl.DateTimeFormat(intlLocale(), {
  */
 export function TransactionList({
     transactions,
+    filtered = false,
     className,
 }: {
     transactions: SimpleTransaction[];
+    /** Whether a search or a filter is on: an empty list then only means "no match". */
+    filtered?: boolean;
     className?: string;
 }) {
     return (
@@ -69,11 +74,23 @@ export function TransactionList({
                     />
                 </li>
             ))}
-            {transactions.length === 0 && (
-                <li className="px-4 py-8 text-center text-sm text-muted-foreground">
-                    {t('No transaction this month.')}
-                </li>
-            )}
+            {transactions.length === 0 &&
+                (filtered ? (
+                    <li className="px-4 py-10 text-center text-sm text-muted-foreground">
+                        {t('No transaction matches.')}
+                    </li>
+                ) : (
+                    <li>
+                        <EmptyState
+                            bare
+                            icon={ReceiptText}
+                            title={t('No transaction this month.')}
+                            description={t(
+                                'Spending shows up here once it is typed in or received from the bank.',
+                            )}
+                        />
+                    </li>
+                ))}
         </ul>
     );
 }

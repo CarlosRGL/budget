@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Loans;
 
+use App\Rules\PlausibleDate;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -21,7 +22,7 @@ class SaveLoanRequest extends FormRequest
             'parts.*.principal' => ['required', 'integer', 'min:1'],
             'parts.*.rate_milli' => ['required', 'integer', 'min:0', 'max:30000'],
             'parts.*.months' => ['required', 'integer', 'min:1', 'max:600'],
-            'parts.*.first_payment_date' => ['required', 'date'],
+            'parts.*.first_payment_date' => ['required', 'date', new PlausibleDate],
             'parts.*.payment' => ['nullable', 'integer', 'min:1'],
         ];
     }

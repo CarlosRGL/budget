@@ -33,7 +33,7 @@ export default function AccountShow({ account, register, pickers }: Props) {
                     <div className="flex flex-wrap items-start justify-between gap-4 p-4 sm:p-5">
                         <div className="space-y-2">
                             <div className="flex flex-wrap items-center gap-2">
-                                <h1 className="text-2xl font-semibold">
+                                <h1 className="min-w-0 text-2xl font-semibold [overflow-wrap:anywhere]">
                                     {account.name}
                                 </h1>
                                 <Badge variant="secondary">
@@ -51,7 +51,7 @@ export default function AccountShow({ account, register, pickers }: Props) {
                                 )}
                             </div>
                             {account.note && (
-                                <p className="max-w-prose text-sm whitespace-pre-line text-muted-foreground">
+                                <p className="max-w-prose text-sm [overflow-wrap:anywhere] whitespace-pre-line text-muted-foreground">
                                     {account.note}
                                 </p>
                             )}

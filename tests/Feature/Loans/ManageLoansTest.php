@@ -164,6 +164,8 @@ class ManageLoansTest extends TestCase
         $this->post(route('loans.store', $this->team), ['name' => 'Vide', 'parts' => []])->assertSessionHasErrors('parts');
         $this->post(route('loans.store', $this->team), $this->mortgage(['parts' => [['label' => 'X', 'principal' => 0, 'rate_milli' => 1000, 'months' => 0, 'first_payment_date' => 'nope']]]))
             ->assertSessionHasErrors(['parts.0.principal', 'parts.0.months', 'parts.0.first_payment_date']);
+        $this->post(route('loans.store', $this->team), $this->mortgage(['parts' => [['label' => 'X', 'principal' => 1000_00, 'rate_milli' => 1000, 'months' => 12, 'first_payment_date' => '0021-06-05']]]))
+            ->assertSessionHasErrors(['parts.0.first_payment_date' => 'Check the year of this date.']);
     }
 
     public function test_another_households_loans_and_accounts_cannot_be_used(): void

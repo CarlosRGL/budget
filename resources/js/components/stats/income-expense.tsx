@@ -135,9 +135,9 @@ export function IncomeExpense(props: StatsProps) {
     );
 
     return (
-        <section className="overflow-x-auto rounded-xl border max-sm:-mx-4 max-sm:rounded-none max-sm:border-x-0">
+        <section className="overflow-x-auto overscroll-x-contain rounded-xl border max-sm:-mx-4 max-sm:rounded-none max-sm:border-x-0">
             <table className="w-full text-sm">
-                <thead className="text-xs tracking-wide text-muted-foreground uppercase">
+                <thead className="text-xs text-muted-foreground">
                     <tr className="border-b">
                         <th className="sticky left-0 bg-background px-4 py-3 text-left font-medium" />
                         {months.map((month) => (
@@ -177,8 +177,14 @@ export function IncomeExpense(props: StatsProps) {
                     )}
                     {incomeRows.map((row) => (
                         <tr key={row.label} className="border-b">
-                            <td className="sticky left-0 max-w-72 truncate bg-background px-4 py-2.5 pl-8">
-                                {row.label}
+                            <td className="sticky left-0 bg-background px-4 py-2.5 pl-8">
+                                {/* max-width is ignored on a table cell: it goes on an inner div. */}
+                                <div
+                                    className="max-w-72 truncate"
+                                    title={row.label}
+                                >
+                                    {row.label}
+                                </div>
                             </td>
                             {cells(row)}
                         </tr>
@@ -228,8 +234,13 @@ export function IncomeExpense(props: StatsProps) {
                                             key={category.label}
                                             className="border-b"
                                         >
-                                            <td className="sticky left-0 max-w-72 truncate bg-background px-4 py-2.5 pl-10">
-                                                {category.label}
+                                            <td className="sticky left-0 bg-background px-4 py-2.5 pl-10">
+                                                <div
+                                                    className="max-w-72 truncate"
+                                                    title={category.label}
+                                                >
+                                                    {category.label}
+                                                </div>
                                             </td>
                                             {cells(category)}
                                         </tr>

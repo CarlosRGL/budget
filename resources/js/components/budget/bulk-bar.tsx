@@ -56,7 +56,7 @@ export function BulkBar({
         targeted.every((category) => category.target?.snoozed);
 
     return (
-        <div className="pointer-events-none fixed inset-x-0 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-40 flex justify-center px-3 md:bottom-6">
+        <div className="pointer-events-none fixed inset-x-0 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-40 flex justify-center px-[calc(0.75rem+env(safe-area-inset-left,0px))] md:bottom-6">
             <div
                 role="toolbar"
                 aria-label={t('Actions on the selection')}

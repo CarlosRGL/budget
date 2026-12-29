@@ -12,6 +12,7 @@ import {
     Tags,
 } from 'lucide-react';
 import { useState } from 'react';
+import { EmptyState } from '@/components/empty-state';
 import Heading from '@/components/heading';
 import { Money } from '@/components/money';
 import { Badge } from '@/components/ui/badge';
@@ -284,7 +285,7 @@ function ConnectionCard({ connection }: { connection: BankConnection }) {
             <header className="flex flex-wrap items-start justify-between gap-3 bg-muted/50 px-4 py-3">
                 <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                        <Landmark className="size-4 text-muted-foreground" />
+                        <Landmark className="size-4 shrink-0 text-muted-foreground" />
                         <h2 className="font-medium">{connection.aspspName}</h2>
                         <ConnectionStatus connection={connection} />
                     </div>
@@ -368,11 +369,14 @@ function ConnectionCard({ connection }: { connection: BankConnection }) {
                 )}
 
             {connection.lastError && (
-                <p className="flex items-center gap-2 border-t px-4 py-2 text-sm text-red-600 dark:text-red-400">
-                    <AlertTriangle className="size-4 shrink-0" />
-                    {t('Last sync failed: :error', {
-                        error: connection.lastError,
-                    })}
+                <p className="flex items-start gap-2 border-t px-4 py-2 text-sm text-red-600 dark:text-red-400">
+                    <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+                    {/* The bank's error can be a long unbroken URL or payload. */}
+                    <span className="min-w-0 [overflow-wrap:anywhere]">
+                        {t('Last sync failed: :error', {
+                            error: connection.lastError,
+                        })}
+                    </span>
                 </p>
             )}
 
@@ -499,7 +503,9 @@ export default function BankConnections({
                                 </Link>
                             </Button>
                         )}
-                        {configured && <ConnectBankDialog aspsps={aspsps} />}
+                        {configured && connections.length > 0 && (
+                            <ConnectBankDialog aspsps={aspsps} />
+                        )}
                     </div>
                 </div>
 
@@ -532,14 +538,14 @@ export default function BankConnections({
                 )}
 
                 {connections.length === 0 && configured && (
-                    <div className="flex flex-col items-center gap-3 py-12 text-center">
-                        <Landmark className="size-10 text-muted-foreground" />
-                        <p className="max-w-md text-muted-foreground">
-                            {t(
-                                'No bank connected. Connect your bank to import your transactions automatically.',
-                            )}
-                        </p>
-                    </div>
+                    <EmptyState
+                        icon={Landmark}
+                        title={t('No bank connected.')}
+                        description={t(
+                            'Connect yours to import your transactions automatically.',
+                        )}
+                        action={<ConnectBankDialog aspsps={aspsps} />}
+                    />
                 )}
 
                 {connections.map((connection) => (

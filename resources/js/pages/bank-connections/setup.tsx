@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import Heading from '@/components/heading';
+import { StableLabel } from '@/components/stable-label';
 import { Trans } from '@/components/trans';
 import { Button } from '@/components/ui/button';
 import { useClipboard } from '@/hooks/use-clipboard';
@@ -52,7 +53,10 @@ function CopyButton({ text, label }: { text: string; label: string }) {
             aria-label={label}
         >
             {done ? <Check /> : <Copy />}
-            {done ? t('Copied') : t('Copy')}
+            <StableLabel
+                labels={[t('Copy'), t('Copied')]}
+                current={done ? t('Copied') : t('Copy')}
+            />
         </Button>
     );
 }

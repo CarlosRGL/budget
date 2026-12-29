@@ -158,7 +158,10 @@ class BudgetCalculator
     }
 
     /**
-     * Months from the first one holding budget data up to the given month.
+     * The months to go through, oldest first: those holding budget data up to
+     * the given month, and that month itself. A month without data hands every
+     * envelope over unchanged, so it is skipped: one transaction dated centuries
+     * ago by mistake must not add thousands of empty months.
      *
      * @param  array<int, array<string, int>>  $activity
      * @param  array<int, array<string, int>>  $assigned
@@ -166,21 +169,19 @@ class BudgetCalculator
      */
     private function monthsUpTo(CarbonImmutable $month, array $activity, array $assigned): array
     {
-        $keys = [];
+        $last = $month->format('Y-m');
+        $keys = [$last => true];
+
         foreach ([$activity, $assigned] as $byCategory) {
             foreach ($byCategory as $byMonth) {
-                $keys = [...$keys, ...array_keys($byMonth)];
+                $keys += $byMonth;
             }
         }
 
-        $first = $keys === [] ? $month : min(CarbonImmutable::parse(min($keys).'-01'), $month);
+        $months = array_filter(array_keys($keys), fn (string $key): bool => $key <= $last);
+        sort($months);
 
-        $months = [];
-        for ($current = $first; $current->lessThanOrEqualTo($month); $current = $current->addMonth()) {
-            $months[] = $current;
-        }
-
-        return $months;
+        return array_map(fn (string $key): CarbonImmutable => CarbonImmutable::parse($key.'-01'), $months);
     }
 
     /**

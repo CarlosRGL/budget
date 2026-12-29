@@ -99,7 +99,7 @@ export default function Onboarding({
     return (
         <>
             <Head title={t('Set up your household')} />
-            <div className="flex min-h-svh flex-col bg-background">
+            <div className="flex min-h-svh flex-col bg-background pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]">
                 <header className="mx-auto flex w-full max-w-3xl items-center gap-3 px-4 pt-4 sm:px-6 sm:pt-6">
                     <AppLogoIcon className="size-8" />
                     <span className="truncate font-medium">
@@ -141,7 +141,7 @@ export default function Onboarding({
                 </main>
 
                 {/* Kept in reach of the thumb on phones. */}
-                <footer className="fixed inset-x-0 bottom-0 border-t bg-background/85 pb-[env(safe-area-inset-bottom)] backdrop-blur supports-[backdrop-filter]:bg-background/70">
+                <footer className="fixed inset-x-0 bottom-0 border-t bg-background/85 pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] backdrop-blur supports-[backdrop-filter]:bg-background/70">
                     <div className="mx-auto flex w-full max-w-3xl items-center gap-3 px-4 py-3 sm:px-6">
                         {index > 0 && step !== 'done' && (
                             <Button
@@ -163,7 +163,6 @@ export default function Onboarding({
                             }
                             onClick={next}
                         >
-                            {processing && <Spinner />}
                             {
                                 {
                                     welcome: t('Let’s start'),
@@ -174,7 +173,13 @@ export default function Onboarding({
                                     done: t('Go to my budget'),
                                 }[step]
                             }
-                            {step !== 'done' && !processing && <ArrowRight />}
+                            {/* The spinner takes the arrow's place: the label
+                                stays where it is. */}
+                            {processing ? (
+                                <Spinner />
+                            ) : (
+                                step !== 'done' && <ArrowRight />
+                            )}
                         </Button>
                     </div>
                 </footer>

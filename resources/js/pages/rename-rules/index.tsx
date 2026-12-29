@@ -1,7 +1,8 @@
-import { Head, router, useForm, usePage } from '@inertiajs/react';
-import { ArrowRight, Pencil, Play, Trash2 } from 'lucide-react';
+import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
+import { ArrowRight, Pencil, Play, Tags, Trash2 } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { useState } from 'react';
+import { EmptyState } from '@/components/empty-state';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
@@ -18,6 +19,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { t } from '@/lib/i18n';
+import { index as accountsIndex } from '@/routes/accounts';
 import { index as bankConnections } from '@/routes/bank-connections';
 import { apply, destroy, index, update } from '@/routes/rename-rules';
 import type { RenameRule } from '@/types';
@@ -126,9 +128,20 @@ export default function RenameRules({ rules }: { rules: RenameRule[] }) {
                 />
 
                 {rules.length === 0 ? (
-                    <p className="text-muted-foreground">
-                        {t('No rules yet.')}
-                    </p>
+                    <EmptyState
+                        icon={Tags}
+                        title={t('No rules yet.')}
+                        description={t(
+                            'Rename the payee of an imported transaction to create the first one.',
+                        )}
+                        action={
+                            <Button variant="outline" asChild>
+                                <Link href={accountsIndex(currentTeam.slug)}>
+                                    {t('See the transactions')}
+                                </Link>
+                            </Button>
+                        }
+                    />
                 ) : (
                     <ul className="divide-y divide-sidebar-border/70 overflow-hidden rounded-xl border border-sidebar-border/70 max-sm:-mx-4 max-sm:rounded-none max-sm:border-x-0 dark:divide-sidebar-border dark:border-sidebar-border">
                         {rules.map((rule) => (

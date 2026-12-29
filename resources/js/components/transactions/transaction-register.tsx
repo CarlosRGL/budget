@@ -4,10 +4,15 @@ import {
     ArrowLeftRight,
     CheckCheck,
     Check,
+    ChevronLeft,
+    ChevronRight,
     CircleCheck,
     Plus,
+    ReceiptText,
+    Search,
 } from 'lucide-react';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
+import { EmptyState } from '@/components/empty-state';
 import { Money } from '@/components/money';
 import { TransactionEditor } from '@/components/transactions/transaction-editor';
 import { Badge } from '@/components/ui/badge';
@@ -20,7 +25,7 @@ import type {
     RegisterTransaction,
     TransactionPickers,
 } from '@/types';
-import { intlLocale, t } from '@/lib/i18n';
+import { intlLocale, t, tc } from '@/lib/i18n';
 
 type Props = {
     register: Register;
@@ -122,7 +127,7 @@ function PayeeCell({ transaction }: { transaction: RegisterTransaction }) {
             )}
             {transaction.bankPending && (
                 <span
-                    className="shrink-0 text-[10px] text-muted-foreground uppercase"
+                    className="shrink-0 text-xs text-muted-foreground"
                     title={t('Not yet posted by the bank')}
                 >
                     {t('pending')}
@@ -186,16 +191,44 @@ function ReviewHint({
 
 function clearedClass(isCleared: boolean): string {
     return cn(
-        'inline-flex size-5 shrink-0 items-center justify-center rounded-full border transition-colors',
+        'inline-flex size-5 shrink-0 items-center justify-center rounded-full border transition-[color,background-color,border-color,scale] duration-150 ease-[var(--ease-out-quint)] active:scale-[0.95]',
         isCleared
             ? 'border-emerald-500 bg-emerald-500 text-white'
             : 'text-transparent hover:text-muted-foreground',
     );
 }
 
+function PageLink({
+    href,
+    disabled,
+    label,
+    children,
+}: {
+    href: string;
+    disabled: boolean;
+    label: string;
+    children: ReactNode;
+}) {
+    if (disabled) {
+        return (
+            <Button size="icon" variant="outline" disabled aria-label={label}>
+                {children}
+            </Button>
+        );
+    }
+
+    return (
+        <Button size="icon" variant="outline" asChild>
+            <Link href={href} aria-label={label} title={label}>
+                {children}
+            </Link>
+        </Button>
+    );
+}
+
 /**
- * The transactions of an account (or of every account): inline editing,
- * inbox filter, cleared toggle and approval.
+ * The transactions of an account (or of every account), a page at a time:
+ * inline editing, search, inbox filter, cleared toggle and approval.
  */
 export function TransactionRegister({
     register,
@@ -206,12 +239,86 @@ export function TransactionRegister({
     const { currentTeam, inboxCount } = usePage().props;
     const [editing, setEditing] = useState<number | 'new' | null>(null);
     const [selected, setSelected] = useState<number[]>([]);
+    const [search, setSearch] = useState(register.search);
     const showAccount = accountId === null;
     const columns = showAccount ? 10 : 9;
 
     if (!currentTeam) {
         return null;
     }
+
+    /** This register, keeping the filter and the search unless told otherwise. */
+    const hrefWith = (
+        query: { filter?: 'inbox' | null; q?: string; page?: number } = {},
+    ): string => {
+        const { filter, q, page } = {
+            filter: register.filter,
+            q: register.search,
+            page: 1,
+            ...query,
+        };
+        const params = new URLSearchParams();
+
+        if (filter) {
+            params.set('filter', filter);
+        }
+
+        if (q) {
+            params.set('q', q);
+        }
+
+        if (page > 1) {
+            params.set('page', String(page));
+        }
+
+        const queryString = params.toString();
+
+        return queryString ? `${url}?${queryString}` : url;
+    };
+
+    const searchFor = (text: string) =>
+        router.get(
+            hrefWith({ q: text.trim() }),
+            {},
+            {
+                only: ['register'],
+                preserveState: true,
+                preserveScroll: true,
+                onSuccess: () => setSelected([]),
+            },
+        );
+
+    const empty =
+        register.search || register.filter === 'inbox' ? (
+            <p className="px-4 py-10 text-center text-sm text-muted-foreground">
+                {register.search
+                    ? t('No transaction matches “:search”.', {
+                          search: register.search,
+                      })
+                    : t(
+                          'Nothing to review: everything is approved and categorized.',
+                      )}
+            </p>
+        ) : (
+            <EmptyState
+                bare
+                icon={ReceiptText}
+                title={t('No transactions yet.')}
+                description={t(
+                    'Type the first one, or connect your bank to import them.',
+                )}
+                action={
+                    <Button
+                        variant="outline"
+                        onClick={() => setEditing('new')}
+                        disabled={!pickers}
+                    >
+                        <Plus />
+                        {t('Add transaction')}
+                    </Button>
+                }
+            />
+        );
 
     const unapproved = register.transactions.filter(
         (transaction) => !transaction.approved,
@@ -231,7 +338,24 @@ export function TransactionRegister({
                 transaction: transaction.id,
             }).url,
             { cleared: !transaction.cleared },
-            { preserveScroll: true },
+            {
+                preserveScroll: true,
+                // The tick shows at once; Inertia puts it back if the server refuses.
+                optimistic: (props) => {
+                    const current = props.register as Register;
+
+                    return {
+                        register: {
+                            ...current,
+                            transactions: current.transactions.map((line) =>
+                                line.id === transaction.id
+                                    ? { ...line, cleared: !line.cleared }
+                                    : line,
+                            ),
+                        },
+                    };
+                },
+            },
         );
 
     const reviewAction = (
@@ -292,19 +416,24 @@ export function TransactionRegister({
                     {t('Add transaction')}
                 </Button>
 
-                <div className="ml-2 inline-flex rounded-md border p-0.5 text-sm">
+                <div className="inline-flex rounded-md border p-0.5 text-sm">
                     <Link
-                        href={url}
+                        href={hrefWith({ filter: null })}
                         preserveScroll
                         className={cn(
                             'rounded px-2.5 py-1',
                             register.filter === null && 'bg-muted font-medium',
                         )}
                     >
-                        {t('All transactions')}
+                        <span
+                            className="bold-reserve"
+                            data-text={t('All transactions')}
+                        >
+                            {t('All transactions')}
+                        </span>
                     </Link>
                     <Link
-                        href={`${url}?filter=inbox`}
+                        href={hrefWith({ filter: 'inbox' })}
                         preserveScroll
                         className={cn(
                             'rounded px-2.5 py-1',
@@ -312,7 +441,12 @@ export function TransactionRegister({
                                 'bg-muted font-medium',
                         )}
                     >
-                        {t('To review')}
+                        <span
+                            className="bold-reserve"
+                            data-text={t('To review')}
+                        >
+                            {t('To review')}
+                        </span>
                         {inboxCount > 0 && (
                             <Badge className="ml-1.5 h-5 bg-amber-400 px-1.5 text-amber-950 hover:bg-amber-400">
                                 {inboxCount}
@@ -320,6 +454,33 @@ export function TransactionRegister({
                         )}
                     </Link>
                 </div>
+
+                <form
+                    role="search"
+                    className="relative w-full sm:w-auto sm:max-w-xs sm:flex-1"
+                    onSubmit={(event) => {
+                        event.preventDefault();
+                        searchFor(search);
+                    }}
+                >
+                    <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+                    <input
+                        type="search"
+                        aria-label={t('Search the transactions')}
+                        placeholder={t('Payee, category, memo, amount…')}
+                        value={search}
+                        maxLength={100}
+                        onChange={(event) => {
+                            setSearch(event.target.value);
+
+                            // The cross of the field, or an emptied text: back to everything.
+                            if (event.target.value === '' && register.search) {
+                                searchFor('');
+                            }
+                        }}
+                        className="h-8 w-full rounded-md border bg-transparent pr-2 pl-8 text-sm outline-none focus:ring-2 focus:ring-ring/30"
+                    />
+                </form>
 
                 <div className="ml-auto flex gap-2">
                     {selected.length > 0 && (
@@ -357,7 +518,8 @@ export function TransactionRegister({
                         key={transaction.id}
                         onClick={() => pickers && setEditing(transaction.id)}
                         className={cn(
-                            'flex cursor-pointer items-start gap-3 px-3 py-2.5 active:bg-muted/40',
+                            // Pressing Approve or the cleared dot must not light up the whole row.
+                            'flex cursor-pointer items-start gap-3 px-4 py-2.5 [&:active:not(:has(button:active))]:bg-muted/40',
                             !transaction.approved && 'bg-amber-400/5',
                         )}
                     >
@@ -366,7 +528,7 @@ export function TransactionRegister({
                                 <PayeeCell transaction={transaction} />
                             </div>
                             <div className="flex items-center gap-1.5 truncate text-xs text-muted-foreground">
-                                <span className="tabular-nums">
+                                <span className="shrink-0 whitespace-nowrap tabular-nums">
                                     {formatDate(transaction.date)}
                                 </span>
                                 <span aria-hidden>·</span>
@@ -427,20 +589,12 @@ export function TransactionRegister({
                         </div>
                     </li>
                 ))}
-                {register.transactions.length === 0 && (
-                    <li className="px-4 py-10 text-center text-sm text-muted-foreground">
-                        {register.filter === 'inbox'
-                            ? t(
-                                  'Nothing to review: everything is approved and categorized.',
-                              )
-                            : t('No transactions yet.')}
-                    </li>
-                )}
+                {register.transactions.length === 0 && <li>{empty}</li>}
             </ul>
 
             <div className="hidden overflow-x-auto rounded-xl border border-sidebar-border/70 md:block dark:border-sidebar-border">
                 <table className="w-full text-sm">
-                    <thead className="bg-muted/50 text-left text-xs text-muted-foreground uppercase">
+                    <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
                         <tr>
                             <th className="w-8 px-3 py-2">
                                 <span className="sr-only">
@@ -507,25 +661,42 @@ export function TransactionRegister({
                                 <td className="px-2 py-2 whitespace-nowrap tabular-nums">
                                     {formatDate(transaction.date)}
                                 </td>
+                                {/* Browsers ignore max-width on table cells: the limits sit on an inner div. */}
                                 {showAccount && (
-                                    <td className="px-2 py-2 whitespace-nowrap">
-                                        {transaction.account.name}
+                                    <td className="px-2 py-2">
+                                        <div
+                                            className="max-w-40 truncate"
+                                            title={transaction.account.name}
+                                        >
+                                            {transaction.account.name}
+                                        </div>
                                     </td>
                                 )}
-                                <td className="max-w-72 px-2 py-2">
-                                    <PayeeCell transaction={transaction} />
-                                    {transaction.reviewReason && (
-                                        <ReviewHint
+                                <td className="px-2 py-2">
+                                    <div className="max-w-72">
+                                        <PayeeCell transaction={transaction} />
+                                        {transaction.reviewReason && (
+                                            <ReviewHint
+                                                transaction={transaction}
+                                                onAction={reviewAction}
+                                            />
+                                        )}
+                                    </div>
+                                </td>
+                                <td className="px-2 py-2">
+                                    <div className="max-w-56 truncate">
+                                        <CategoryCell
                                             transaction={transaction}
-                                            onAction={reviewAction}
                                         />
-                                    )}
+                                    </div>
                                 </td>
-                                <td className="max-w-56 truncate px-2 py-2">
-                                    <CategoryCell transaction={transaction} />
-                                </td>
-                                <td className="max-w-56 truncate px-2 py-2 text-muted-foreground">
-                                    {transaction.memo}
+                                <td className="px-2 py-2 text-muted-foreground">
+                                    <div
+                                        className="max-w-56 truncate"
+                                        title={transaction.memo ?? undefined}
+                                    >
+                                        {transaction.memo}
+                                    </div>
                                 </td>
                                 <td className="px-2 py-2 text-right">
                                     {transaction.amount < 0 && (
@@ -596,16 +767,7 @@ export function TransactionRegister({
 
                         {register.transactions.length === 0 && (
                             <tr>
-                                <td
-                                    colSpan={columns}
-                                    className="px-4 py-10 text-center text-muted-foreground"
-                                >
-                                    {register.filter === 'inbox'
-                                        ? t(
-                                              'Nothing to review: everything is approved and categorized.',
-                                          )
-                                        : t('No transactions yet.')}
-                                </td>
+                                <td colSpan={columns}>{empty}</td>
                             </tr>
                         )}
                     </tbody>
@@ -627,11 +789,48 @@ export function TransactionRegister({
                 />
             )}
 
-            {register.truncated && (
-                <p className="text-center text-xs text-muted-foreground">
-                    {t('Only the 500 most recent transactions are shown.')}
-                </p>
-            )}
+            {(register.page.last > 1 || register.search) &&
+                register.page.total > 0 && (
+                    <nav
+                        aria-label={t('Pages')}
+                        className="flex items-center justify-center gap-3 text-sm text-muted-foreground"
+                    >
+                        {register.page.last > 1 && (
+                            <PageLink
+                                href={hrefWith({
+                                    page: register.page.current - 1,
+                                })}
+                                disabled={register.page.current === 1}
+                                label={t('Newer transactions')}
+                            >
+                                <ChevronLeft />
+                            </PageLink>
+                        )}
+                        <span className="tabular-nums">
+                            {tc(
+                                ':from–:to of :count transaction|:from–:to of :count transactions',
+                                register.page.total,
+                                {
+                                    from: register.page.from,
+                                    to: register.page.to,
+                                },
+                            )}
+                        </span>
+                        {register.page.last > 1 && (
+                            <PageLink
+                                href={hrefWith({
+                                    page: register.page.current + 1,
+                                })}
+                                disabled={
+                                    register.page.current === register.page.last
+                                }
+                                label={t('Older transactions')}
+                            >
+                                <ChevronRight />
+                            </PageLink>
+                        )}
+                    </nav>
+                )}
         </section>
     );
 }

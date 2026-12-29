@@ -1,6 +1,8 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChartColumn, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useState } from 'react';
 import { Cell, Label, Pie, PieChart } from 'recharts';
+import { EmptyState } from '@/components/empty-state';
+import { MonthLabel } from '@/components/month-label';
 import { Button } from '@/components/ui/button';
 import {
     ChartContainer,
@@ -127,7 +129,7 @@ export function SpendingBreakdown(props: StatsProps) {
                         <ChevronLeft />
                     </Button>
                     <span className="min-w-36 text-center font-medium first-letter:uppercase">
-                        {formatMonth(month)}
+                        <MonthLabel month={month} />
                     </span>
                     <Button
                         variant="ghost"
@@ -159,11 +161,13 @@ export function SpendingBreakdown(props: StatsProps) {
             </div>
 
             {total === 0 ? (
-                <p className="rounded-xl border py-16 text-center text-sm text-muted-foreground">
-                    {t('No spending in :month.', {
+                <EmptyState
+                    icon={ChartColumn}
+                    title={t('No spending in :month.', {
                         month: formatMonth(month),
                     })}
-                </p>
+                    description={t('Look at another month with the arrows.')}
+                />
             ) : (
                 <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_24rem]">
                     <section className="space-y-6 rounded-xl border p-5">
@@ -209,6 +213,10 @@ export function SpendingBreakdown(props: StatsProps) {
                                     cornerRadius={4}
                                     stroke="var(--background)"
                                     strokeWidth={2}
+                                    // The default waits 400ms then sweeps for 1.5s on every month change.
+                                    animationBegin={0}
+                                    animationDuration={300}
+                                    animationEasing="ease-out"
                                 >
                                     {slices.map((slice) => (
                                         <Cell

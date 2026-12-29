@@ -26,6 +26,18 @@ export function formatMonth(month: string): string {
     return name.charAt(0).toLocaleUpperCase(intlLocale()) + name.slice(1);
 }
 
+const shortMonthFormat = new Intl.DateTimeFormat(intlLocale(), {
+    month: 'short',
+    year: 'numeric',
+});
+
+/**
+ * The same month where there is little room: `oct. 2026`, `Oct 2026`.
+ */
+export function formatShortMonth(month: string): string {
+    return shortMonthFormat.format(new Date(`${month}-15T12:00:00`));
+}
+
 /**
  * The current month in the browser's time zone, as `YYYY-MM`.
  */

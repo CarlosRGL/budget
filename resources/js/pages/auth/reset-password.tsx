@@ -77,11 +77,13 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
 
                         <Button
                             type="submit"
-                            className="mt-4 w-full"
+                            className="relative mt-4 w-full"
                             disabled={processing}
                             data-test="reset-password-button"
                         >
-                            {processing && <Spinner />}
+                            {processing && (
+                                <Spinner className="absolute left-3" />
+                            )}
                             {t('Reset password')}
                         </Button>
                     </div>

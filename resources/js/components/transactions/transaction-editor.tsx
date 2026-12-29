@@ -382,7 +382,7 @@ export function TransactionEditor({
     return (
         <Dialog open={open} onOpenChange={(next) => !next && onDone()}>
             <DialogContent
-                className="max-h-[90vh] overflow-y-auto sm:max-w-2xl"
+                className="max-h-[90dvh] overflow-y-auto overscroll-contain sm:max-w-2xl"
                 data-test="transaction-editor"
             >
                 <form
@@ -704,7 +704,7 @@ export function TransactionEditor({
                                     className={
                                         remaining === 0
                                             ? 'text-muted-foreground'
-                                            : 'font-medium text-amber-600 dark:text-amber-400'
+                                            : 'font-medium text-amber-700 dark:text-amber-400'
                                     }
                                 >
                                     {t('Left to split:')}{' '}

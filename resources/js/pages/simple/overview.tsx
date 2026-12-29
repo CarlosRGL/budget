@@ -1,9 +1,11 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import { ChevronRight } from 'lucide-react';
+import { AccountIcon } from '@/components/account-icon';
 import type { LoanSummary } from '@/components/loans/loan-data';
 import { Money } from '@/components/money';
 import { sectionTitles } from '@/components/nav-accounts';
 import { MonthNav } from '@/components/simple/month-nav';
+import { SpendingDots } from '@/components/spending-dots';
 import type { SimpleTransaction } from '@/components/simple/transaction-list';
 import { TransactionList } from '@/components/simple/transaction-list';
 import { formatPercent } from '@/components/stats/stats-data';
@@ -33,6 +35,8 @@ type Props = {
     nextMonth: string;
     groups: SimpleGroup[];
     previousSpent: number;
+    /** Cents spent each day of the month, the 1st first. */
+    spentPerDay: number[];
     recent: SimpleTransaction[];
     loans: LoanSummary[];
 };
@@ -82,11 +86,11 @@ function Bar({
 
 function Left({ cents }: { cents: number }) {
     return cents < 0 ? (
-        <span className="font-medium text-red-600 tabular-nums dark:text-red-400">
+        <span className="shrink-0 font-medium whitespace-nowrap text-red-600 tabular-nums dark:text-red-400">
             {t('over by :amount', { amount: formatMoney(-cents) })}
         </span>
     ) : (
-        <span className="font-medium tabular-nums">
+        <span className="shrink-0 font-medium whitespace-nowrap tabular-nums">
             {t(':amount left', { amount: formatMoney(cents) })}
         </span>
     );
@@ -102,6 +106,7 @@ export default function SimpleOverview({
     nextMonth,
     groups,
     previousSpent,
+    spentPerDay,
     recent,
     loans,
 }: Props) {
@@ -119,7 +124,7 @@ export default function SimpleOverview({
     return (
         <>
             <Head title={t('This month')} />
-            <div className="flex flex-1 flex-col gap-5 p-4 md:p-6">
+            <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
                 <MonthNav
                     month={month}
                     previousHref={
@@ -131,32 +136,40 @@ export default function SimpleOverview({
                     }
                 />
 
-                <section className="space-y-3 rounded-2xl border border-sidebar-border/70 p-5 dark:border-sidebar-border">
-                    <div>
-                        <p className="text-sm text-muted-foreground">
-                            {t('Spent this month')}
-                        </p>
-                        <p className="text-3xl font-semibold tabular-nums">
-                            {formatMoney(spent)}
-                        </p>
-                        {previousSpent > 0 && (
+                <section className="space-y-4 rounded-xl border border-sidebar-border/70 p-5 dark:border-sidebar-border">
+                    <div className="flex flex-col justify-between gap-x-10 gap-y-5 md:flex-row">
+                        <div className="shrink-0">
                             <p className="text-sm text-muted-foreground">
-                                {t(
-                                    spent <= previousSpent
-                                        ? ':amount less than the previous month (:previous)'
-                                        : ':amount more than the previous month (:previous)',
-                                    {
-                                        amount: formatMoney(
-                                            Math.abs(spent - previousSpent),
-                                        ),
-                                        previous: formatMoney(previousSpent),
-                                    },
-                                )}
+                                {t('Spent this month')}
                             </p>
-                        )}
+                            <p className="my-0.5 text-3xl font-semibold tracking-tight tabular-nums">
+                                {formatMoney(spent)}
+                            </p>
+                            {previousSpent > 0 && (
+                                <p className="text-sm text-muted-foreground">
+                                    {t(
+                                        spent <= previousSpent
+                                            ? ':amount less than the previous month (:previous)'
+                                            : ':amount more than the previous month (:previous)',
+                                        {
+                                            amount: formatMoney(
+                                                Math.abs(spent - previousSpent),
+                                            ),
+                                            previous:
+                                                formatMoney(previousSpent),
+                                        },
+                                    )}
+                                </p>
+                            )}
+                        </div>
+                        <SpendingDots
+                            month={month}
+                            days={spentPerDay}
+                            className="w-full md:max-w-md"
+                        />
                     </div>
                     {overspent.length > 0 ? (
-                        <div className="space-y-1.5 rounded-lg bg-red-500/10 px-3 py-2 text-sm ring-1 ring-red-500/30 ring-inset">
+                        <div className="space-y-1.5 rounded-md bg-red-500/10 px-3 py-2.5 text-sm">
                             <p className="font-medium text-red-700 dark:text-red-300">
                                 {tc(
                                     ':count category overspent|:count categories overspent',
@@ -187,14 +200,12 @@ export default function SimpleOverview({
                 </section>
 
                 {sidebarAccounts && sidebarAccounts.sections.length > 0 && (
-                    <section className="space-y-1">
-                        <h2 className="px-1 font-semibold">
-                            {t('Accounts today')}
-                        </h2>
+                    <section className="space-y-2">
+                        <h2 className="font-semibold">{t('Accounts today')}</h2>
                         <div className="divide-y divide-sidebar-border/70 overflow-hidden rounded-xl border border-sidebar-border/70 max-sm:-mx-4 max-sm:rounded-none max-sm:border-x-0 dark:divide-sidebar-border dark:border-sidebar-border">
                             {sidebarAccounts.sections.map((section) => (
                                 <div key={section.key} className="text-sm">
-                                    <div className="flex items-baseline justify-between gap-3 bg-muted/40 px-4 py-2 text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                                    <div className="flex items-baseline justify-between gap-3 bg-muted/40 px-4 py-2 text-xs font-medium text-muted-foreground">
                                         <span>
                                             {sectionTitles[section.key]}
                                         </span>
@@ -204,10 +215,15 @@ export default function SimpleOverview({
                                         {section.accounts.map((account) => (
                                             <li
                                                 key={account.id}
-                                                className="flex items-baseline justify-between gap-3 px-4 py-2.5"
+                                                className="flex items-center justify-between gap-3 px-4 py-2.5"
                                             >
-                                                <span className="min-w-0 truncate">
-                                                    {account.name}
+                                                <span className="flex min-w-0 items-center gap-2.5">
+                                                    <AccountIcon
+                                                        type={account.type}
+                                                    />
+                                                    <span className="truncate">
+                                                        {account.name}
+                                                    </span>
                                                 </span>
                                                 <Money
                                                     cents={account.balance}
@@ -229,10 +245,13 @@ export default function SimpleOverview({
                     );
 
                     return (
-                        <section key={group.id} className="space-y-1">
-                            <div className="flex items-baseline justify-between gap-3 px-1">
-                                <h2 className="font-semibold">{group.name}</h2>
-                                <span className="text-sm text-muted-foreground">
+                        <section key={group.id} className="space-y-2">
+                            <div className="flex items-baseline justify-between gap-3">
+                                <h2 className="min-w-0 font-semibold [overflow-wrap:anywhere]">
+                                    {group.name}
+                                </h2>
+                                {/* Above the amounts it adds up. */}
+                                <span className="text-sm text-muted-foreground sm:pr-[17px]">
                                     <Left cents={groupLeft} />
                                 </span>
                             </div>
@@ -275,8 +294,8 @@ export default function SimpleOverview({
                     );
                 })}
 
-                <section className="space-y-1">
-                    <div className="flex items-baseline justify-between gap-3 px-1">
+                <section className="space-y-2">
+                    <div className="flex items-baseline justify-between gap-3">
                         <h2 className="font-semibold">
                             {t('Latest spending')}
                         </h2>
@@ -292,8 +311,8 @@ export default function SimpleOverview({
                 </section>
 
                 {loans.length > 0 && (
-                    <section className="space-y-1">
-                        <h2 className="px-1 font-semibold">{t('Loans')}</h2>
+                    <section className="space-y-2">
+                        <h2 className="font-semibold">{t('Loans')}</h2>
                         <div className="grid gap-3 md:grid-cols-2">
                             {loans.map((loan) => {
                                 const share =
@@ -313,10 +332,10 @@ export default function SimpleOverview({
                                         className="space-y-2 rounded-xl border border-sidebar-border/70 p-4 text-sm transition-colors hover:bg-muted/40 dark:border-sidebar-border"
                                     >
                                         <div className="flex items-baseline justify-between gap-3">
-                                            <span className="font-medium">
+                                            <span className="min-w-0 font-medium [overflow-wrap:anywhere]">
                                                 {loan.name}
                                             </span>
-                                            <span className="text-muted-foreground tabular-nums">
+                                            <span className="shrink-0 whitespace-nowrap text-muted-foreground tabular-nums">
                                                 {t(':percent repaid', {
                                                     percent:
                                                         formatPercent(share),

@@ -168,7 +168,7 @@ export function ActivityPopover({
                     </div>
                 ) : (
                     <>
-                        <ul className="max-h-80 divide-y overflow-y-auto">
+                        <ul className="max-h-80 divide-y overflow-y-auto overscroll-contain">
                             {transactions.map((transaction, index) => (
                                 <li
                                     key={`${transaction.id}-${index}`}

@@ -308,6 +308,23 @@ class SaveTransactionTest extends TestCase
         $this->assertTrue($transaction->fresh()->cleared);
     }
 
+    public function test_a_mistyped_year_is_refused()
+    {
+        foreach (['0026-10-22', '0202-10-22', '1926-10-22', '2062-10-22'] as $date) {
+            $this->post($this->url('transactions.store'), $this->spending(['date' => $date]))
+                ->assertSessionHasErrors(['date' => 'Check the year of this date.']);
+        }
+
+        $this->assertSame(0, Transaction::count());
+
+        // A payment typed ahead of time, or an old one, is fine.
+        foreach ([now()->addYear()->toDateString(), '1998-01-05'] as $date) {
+            $this->post($this->url('transactions.store'), $this->spending(['date' => $date]))->assertSessionHasNoErrors();
+        }
+
+        $this->assertSame(2, Transaction::count());
+    }
+
     public function test_another_households_records_cannot_be_used()
     {
         $stranger = User::factory()->create();
