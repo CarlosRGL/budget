@@ -1,8 +1,8 @@
-import { router } from "@inertiajs/react";
-import { toast } from "sonner";
-import { t } from "@/lib/i18n";
-import { restore as restoreRoute } from "@/routes/budget";
-import type { BudgetGroup } from "@/types/budget";
+import { router } from '@inertiajs/react';
+import { toast } from 'sonner';
+import { t } from '@/lib/i18n';
+import { restore as restoreRoute } from '@/routes/budget';
+import type { BudgetGroup } from '@/types/budget';
 
 /**
  * Undo and redo of the budget screen (Cmd/Ctrl+Z, Shift+Cmd/Ctrl+Z).
@@ -101,8 +101,8 @@ export function record(
     redoStack.length = 0;
 }
 
-function send(step: Step, kind: "undo" | "redo", onDone: () => void): void {
-    const backwards = kind === "undo";
+function send(step: Step, kind: 'undo' | 'redo', onDone: () => void): void {
+    const backwards = kind === 'undo';
     const from = <T>(change: Change<T>) =>
         backwards ? change.after : change.before;
     const to = <T>(change: Change<T>) =>
@@ -151,12 +151,12 @@ export function undo(team: string): void {
     const step = findLast(undoStack, team);
 
     if (!step) {
-        toast.info(t("Nothing to undo."));
+        toast.info(t('Nothing to undo.'));
 
         return;
     }
 
-    send(step, "undo", () => redoStack.push(step));
+    send(step, 'undo', () => redoStack.push(step));
 }
 
 export function redo(team: string): void {
@@ -167,12 +167,12 @@ export function redo(team: string): void {
     const step = findLast(redoStack, team);
 
     if (!step) {
-        toast.info(t("Nothing to redo."));
+        toast.info(t('Nothing to redo.'));
 
         return;
     }
 
-    send(step, "redo", () => undoStack.push(step));
+    send(step, 'redo', () => undoStack.push(step));
 }
 
 /** Take the last step of the household off the stack. */
@@ -197,8 +197,8 @@ export function handleUndoShortcut(event: KeyboardEvent, team: string): void {
 
     const key = event.key.toLowerCase();
     const isRedo =
-        (key === "z" && event.shiftKey) || (key === "y" && !event.shiftKey);
-    const isUndo = key === "z" && !event.shiftKey;
+        (key === 'z' && event.shiftKey) || (key === 'y' && !event.shiftKey);
+    const isUndo = key === 'z' && !event.shiftKey;
 
     if (!isUndo && !isRedo) {
         return;

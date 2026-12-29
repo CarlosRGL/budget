@@ -1,14 +1,14 @@
-import type { ReactNode } from "react";
-import { useEffect, useRef, useState } from "react";
-import { Money } from "@/components/money";
+import type { ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Money } from '@/components/money';
 import {
     Popover,
     PopoverAnchor,
     PopoverContent,
-} from "@/components/ui/popover";
-import { Skeleton } from "@/components/ui/skeleton";
-import { intlLocale, t, tc } from "@/lib/i18n";
-import { activity as activityRoute } from "@/routes/budget";
+} from '@/components/ui/popover';
+import { Skeleton } from '@/components/ui/skeleton';
+import { intlLocale, t, tc } from '@/lib/i18n';
+import { activity as activityRoute } from '@/routes/budget';
 
 type ActivityTransaction = {
     id: number;
@@ -32,8 +32,8 @@ const OPEN_DELAY = 250;
 const CLOSE_DELAY = 150;
 
 const dayFormat = new Intl.DateTimeFormat(intlLocale(), {
-    day: "2-digit",
-    month: "short",
+    day: '2-digit',
+    month: 'short',
 });
 
 /** Fetched lists, by URL and activity, kept for the page's lifetime. */
@@ -46,10 +46,10 @@ function load(url: string, activity: number): Promise<ActivityTransaction[]> {
     if (!request) {
         request = fetch(url, {
             headers: {
-                Accept: "application/json",
-                "X-Requested-With": "XMLHttpRequest",
+                Accept: 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
             },
-            credentials: "same-origin",
+            credentials: 'same-origin',
         })
             .then((response) => {
                 if (!response.ok) {
@@ -158,7 +158,7 @@ export function ActivityPopover({
             >
                 {failed ? (
                     <p className="p-3 text-sm text-muted-foreground">
-                        {t("Could not load the transactions.")}
+                        {t('Could not load the transactions.')}
                     </p>
                 ) : transactions === null ? (
                     <div className="space-y-2 p-3">
@@ -183,7 +183,7 @@ export function ActivityPopover({
                                     </span>
                                     <span className="min-w-0 flex-1">
                                         <span className="block truncate">
-                                            {transaction.payee ?? t("No payee")}
+                                            {transaction.payee ?? t('No payee')}
                                         </span>
                                         <span className="block truncate text-xs text-muted-foreground">
                                             {transaction.memo
@@ -202,7 +202,7 @@ export function ActivityPopover({
                         </ul>
                         <p className="border-t px-3 py-2 text-xs text-muted-foreground">
                             {tc(
-                                ":count transaction|:count transactions",
+                                ':count transaction|:count transactions',
                                 transactions.length,
                             )}
                         </p>
