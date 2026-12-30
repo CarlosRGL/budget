@@ -4,6 +4,8 @@ Envelope budgeting for a household, self-hosted. Give every euro a job, see what
 
 Budget follows the envelope method popularised by YNAB: money you have is assigned to categories (envelopes) month by month, spending comes out of them, and "Ready to assign" tells you what still has no job. It is built for a household that shares one budget, with your bank accounts synced automatically through [EnableBanking](https://enablebanking.com/).
 
+See the app and install it with one command on [budget.elabs.fr](https://budget.elabs.fr/), in French or [in Spanish](https://budget.elabs.fr/es/).
+
 ## Features
 
 - **Envelope budgeting**: groups and categories, monthly assignments, money moves between envelopes, targets (refill up to, set aside, weekly, by a date) and auto-assign. Balances are always recomputed from the transactions, never stored.
