@@ -16,8 +16,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>{{ __('Page not found', [], $locale) }} · Budget</title>
-<link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico?v=2" sizes="32x32">
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
 <style>
   html { --bg: #0a0a0a; --text: #fafafa; --muted: #a3a3a3; color-scheme: dark; }
   html.light { --bg: #fff; --text: #0a0a0a; --muted: #737373; color-scheme: light; }
@@ -37,7 +37,7 @@
 </head>
 <body>
 <main>
-  <img src="/icons/icon-192.png" alt="">
+  <img src="/icons/icon-192.png?v=2" alt="">
   <h1>{{ __('Page not found', [], $locale) }}</h1>
   <p>{{ __('This page does not exist, or no longer does.', [], $locale) }}</p>
   <a href="/">{{ __('Back to home', [], $locale) }}</a>
