@@ -5,15 +5,22 @@
  * household's figures, never cached); the hashed build assets and the icons
  * are cached once.
  */
-const CACHE = 'budget-v1';
+const CACHE = 'budget-v2';
 const OFFLINE = '/offline.html';
-const PRECACHE = [OFFLINE, '/icons/icon-192.png', '/favicon.svg'];
+const PRECACHE = [OFFLINE, '/icons/icon-192.png?v=2', '/favicon.svg?v=2'];
 
 self.addEventListener('install', (event) => {
     event.waitUntil(
         caches
             .open(CACHE)
-            .then((cache) => cache.addAll(PRECACHE))
+            // From the server: the browser may still hold the previous files.
+            .then((cache) =>
+                cache.addAll(
+                    PRECACHE.map(
+                        (url) => new Request(url, { cache: 'reload' }),
+                    ),
+                ),
+            )
             .then(() => self.skipWaiting()),
     );
 });

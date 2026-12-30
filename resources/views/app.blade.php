@@ -44,9 +44,12 @@
             }
         </style>
 
-        <link rel="icon" href="/favicon.ico" sizes="any">
-        <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+        {{-- Browsers keep images for a year (nginx of the Docker image): when the drawing changes, raise v
+             here, in errors/404.blade.php and in public/ (manifest.webmanifest, offline.html, sw.js).
+             With sizes="any" on the .ico, Chrome ignores the .svg and its colours for dark tabs. --}}
+        <link rel="icon" href="/favicon.ico?v=2" sizes="32x32">
+        <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
 
         {{-- The interface strings of the member's language, read synchronously by resources/js/lib/i18n.ts. --}}
         <script>
