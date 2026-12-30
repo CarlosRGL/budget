@@ -6,10 +6,12 @@ import AppLayout from '@/layouts/app-layout';
 import AuthLayout from '@/layouts/auth-layout';
 import SettingsLayout from '@/layouts/settings/layout';
 
-const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
-
 void createInertiaApp({
-    title: (title) => (title ? `${title} - ${appName}` : appName),
+    // The name comes from the server: a Docker image is built before its
+    // APP_NAME is known. The set keeps the budget page from being called
+    // "Budget - Budget".
+    title: (title, { props }) =>
+        [...new Set([title, props.name])].filter(Boolean).join(' - '),
     layout: (name) => {
         switch (true) {
             case name === 'welcome':
