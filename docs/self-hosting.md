@@ -1,6 +1,11 @@
 # Self-hosting
 
-Budget is a regular Laravel application. The simplest way to run it is the Docker image built from the `Dockerfile` at the root of the repository, next to a MariaDB or MySQL database.
+Budget is a regular Laravel application. The simplest way to run it is its Docker image, `ghcr.io/carlosrgl/budget`, next to a MariaDB or MySQL database.
+
+GitHub Actions builds the image for amd64 and arm64 from the `Dockerfile` at the root of the repository, after each change on `main` that passes the tests, and every Monday to pick up the fixes of PHP and nginx. Two tags:
+
+- `latest`: the current `main`;
+- `sha-` and the first seven characters of a commit: that commit, to stay on it or to go back to it.
 
 ## What the image runs
 
@@ -50,9 +55,7 @@ The other variables of `.env.example` (Redis, AWS, …) are Laravel defaults the
 ```yaml
 services:
     app:
-        build:
-            context: .
-            target: app
+        image: ghcr.io/carlosrgl/budget:latest
         restart: unless-stopped
         ports:
             - '8080:8080' # behind your reverse proxy
@@ -104,7 +107,15 @@ volumes:
     db-data:
 ```
 
-Then `docker compose up -d --build`. The migrations run when the `app` container starts.
+Then `docker compose up -d`. The migrations run when the `app` container starts.
+
+To run your own version of the code, build the image from your copy of the repository: replace the `image:` line with the one below, then `docker compose up -d --build`. The build needs about 2 GB of memory.
+
+```yaml
+build:
+    context: .
+    target: app
+```
 
 Rather than `ENABLEBANKING_PRIVATE_KEY`, you can mount the key file read-only:
 
@@ -117,7 +128,7 @@ The file must be readable by the `www-data` user of the container.
 
 ### Persistent data
 
-Everything lives in the database: only the database volume (`db-data` above) needs to persist. The app container can be rebuilt or replaced at any time. If you use a key file rather than the environment variable, keep that file (and a copy of it) outside the container.
+Everything lives in the database: only the database volume (`db-data` above) needs to persist. The app container can be replaced at any time. If you use a key file rather than the environment variable, keep that file (and a copy of it) outside the container.
 
 ## Migrations
 
@@ -172,11 +183,11 @@ To restore: create an empty database, import the dump (`mariadb -u… budget < b
 ## Updates
 
 ```bash
-git pull
-docker compose up -d --build
+docker compose pull app
+docker compose up -d
 ```
 
-The new image runs the pending migrations when it starts. Back up the database first. Outside Docker: `git pull`, `composer install --no-dev`, `bun install && bun run build`, `php artisan migrate --force`, `php artisan optimize`, then restart the queue worker (`php artisan queue:restart`).
+The new image runs the pending migrations when it starts. Back up the database first. If you build the image yourself: `git pull`, then `docker compose up -d --build`. Outside Docker: `git pull`, `composer install --no-dev`, `bun install && bun run build`, `php artisan migrate --force`, `php artisan optimize`, then restart the queue worker (`php artisan queue:restart`).
 
 ## Without Docker
 
@@ -191,9 +202,9 @@ Without the scheduler, the automatic bank syncs do not happen ("Sync now" still 
 
 ## PaaS (Dokploy, Coolify, …)
 
-Platforms that build from a Dockerfile work as is:
+Platforms that run an image or build from a Dockerfile work as is:
 
-- build type **Dockerfile**, target stage **`app`**, container port **8080**;
+- image **`ghcr.io/carlosrgl/budget:latest`**, or build type **Dockerfile** with target stage **`app`**; container port **8080**;
 - a MariaDB or MySQL database from the platform, its credentials in the `DB_*` variables;
 - all the variables above in the platform's environment settings, with `ENABLEBANKING_PRIVATE_KEY` as base64 (no file to mount);
 - the platform's domain and HTTPS settings for the public address, the same address in `APP_URL`;
