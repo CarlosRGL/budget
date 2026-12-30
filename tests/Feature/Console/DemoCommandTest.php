@@ -36,6 +36,20 @@ class DemoCommandTest extends TestCase
         $this->artisan('budget:demo', ['household' => $team->slug])->assertFailed();
     }
 
+    public function test_a_demo_household_opens_on_its_budget_until_the_data_is_removed()
+    {
+        $user = User::factory()->create();
+        $team = $user->currentTeam;
+        $team->forceFill(['onboarded_at' => null])->save();
+        $budget = route('budget.show', ['current_team' => $team]);
+
+        $this->artisan('budget:demo', ['household' => $team->slug])->assertSuccessful();
+        $this->actingAs($user)->get($budget)->assertOk();
+
+        $this->artisan('budget:demo', ['household' => $team->slug, '--remove' => true, '--force' => true])->assertSuccessful();
+        $this->get($budget)->assertRedirect(route('onboarding.show', ['current_team' => $team]));
+    }
+
     public function test_remove_deletes_every_budget_data_of_the_household_only()
     {
         $user = User::factory()->create();
