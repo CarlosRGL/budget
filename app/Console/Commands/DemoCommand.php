@@ -162,6 +162,9 @@ class DemoCommand extends Command
             foreach (['transactions', 'money_moves', 'assignments', 'targets', 'month_notes', 'payee_rename_rules', 'payees', 'accounts', 'categories', 'category_groups'] as $table) {
                 DB::table($table)->where('team_id', $team->id)->delete();
             }
+
+            // Empty again: the household opens on the first-run setup.
+            $team->forceFill(['onboarded_at' => null])->save();
         });
 
         $this->components->info("Budget data of “{$team->name}” removed.");
@@ -209,6 +212,9 @@ class DemoCommand extends Command
                 'month' => $months[2]->toDateString(),
                 'note' => $this->name('Anniversaire de Camille le 18 : resto prévu.'),
             ]);
+
+            // Nothing left to set up: the household opens on its budget.
+            $team->forceFill(['onboarded_at' => now()])->save();
         });
 
         $this->components->info("Demo budget created in “{$team->name}”: 5 accounts, 22 categories, 3 months of transactions.");
