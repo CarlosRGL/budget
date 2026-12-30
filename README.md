@@ -87,7 +87,7 @@ To look around with fake data, `php artisan budget:demo` fills a household with 
 
 ## Self-hosting
 
-A Docker image runs the web server, the queue worker and the scheduler in one container. See [docs/self-hosting.md](docs/self-hosting.md) for the environment variables, a Docker Compose example, HTTPS, backups and updates.
+The Docker image `ghcr.io/carlosrgl/budget` (amd64 and arm64) runs the web server, the queue worker and the scheduler in one container. See [docs/self-hosting.md](docs/self-hosting.md) for the environment variables, a Docker Compose example, HTTPS, backups and updates.
 
 ## Bank sync
 
